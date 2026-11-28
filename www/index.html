@@ -6,7 +6,7 @@
 <title>ぐるくじ ― 多重ルーレット</title>
 <meta name="description" content="何重にもできるカスタム多重ルーレット。行き先決め、順番決め、罰ゲームなど何でも使えます。" />
 <link rel="manifest" href="./manifest.webmanifest" />
-<meta name="theme-color" content="#15122A" />
+<meta name="theme-color" content="#101728" />
 <meta name="apple-mobile-web-app-capable" content="yes" />
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
 <meta name="apple-mobile-web-app-title" content="ぐるくじ" />
@@ -259,6 +259,510 @@
     .side-controls{ width:100%; flex-direction:row; flex-wrap:wrap; }
     .ring-btn{ flex:1 1 45%; }
   }
+
+
+  /* ================================================================
+     GURUKUJI / Festival Night visual layer — CSS only, no game logic
+     ================================================================ */
+  :root {
+    --bg:#101728;
+    --bg-glow:
+      radial-gradient(ellipse at 50% 6%,rgba(225,155,70,.12),transparent 36%),
+      radial-gradient(ellipse at 0% 72%,rgba(46,104,115,.22),transparent 47%),
+      radial-gradient(ellipse at 100% 55%,rgba(124,52,69,.11),transparent 42%),
+      linear-gradient(180deg,#11192b 0%,#161c32 46%,#0b1525 100%);
+    --panel:#192239;
+    --panel-alt:#222d46;
+    --line:rgba(242,205,142,.19);
+    --ink:#fff5e5;
+    --muted:#c1b8a6;
+    --amber:#f3b75f;
+    --red:#c95447;
+    --radius-lg:22px;
+    --radius-md:13px;
+  }
+  html { background:#101728; }
+  body {
+    position:relative;
+    background:var(--bg-glow);
+    background-attachment:fixed;
+    line-height:1.55;
+  }
+  body::before {
+    content:"";
+    position:fixed;
+    inset:0;
+    pointer-events:none;
+    z-index:0;
+    opacity:.28;
+    background-image:
+      radial-gradient(circle at 50% 100%,transparent 10px,rgba(204,189,151,.14) 10.5px,rgba(204,189,151,.14) 11.2px,transparent 11.8px),
+      radial-gradient(circle at 50% 100%,transparent 21px,rgba(204,189,151,.1) 21.5px,rgba(204,189,151,.1) 22.2px,transparent 22.8px);
+    background-size:66px 33px;
+    background-position:0 calc(100% - 30px);
+    mask-image:linear-gradient(transparent 33%,#000 100%);
+    -webkit-mask-image:linear-gradient(transparent 33%,#000 100%);
+  }
+  body > * { position:relative; z-index:1; }
+  .topbar {
+    background:linear-gradient(180deg,rgba(14,24,41,.96),rgba(18,27,45,.91));
+    border-bottom:1px solid rgba(245,190,98,.30);
+    box-shadow:0 8px 30px rgba(0,0,0,.22);
+    padding-left:clamp(14px,3vw,24px);
+    padding-right:clamp(14px,3vw,24px);
+  }
+  .brand{position:relative;align-items:center;gap:9px;}
+  .brand::before{
+    content:"✦";
+    display:grid;place-items:center;
+    width:31px;height:31px;border-radius:9px;
+    background:linear-gradient(140deg,#f6ca79,#c16a40);
+    border:1px solid #ffdb96;
+    box-shadow:0 2px 12px rgba(245,180,80,.2);
+    color:#142033;font-size:16px;
+  }
+  .brand h1 {font-size:clamp(19px,4.8vw,25px);color:#ffcd80;letter-spacing:.11em;text-shadow:0 2px 16px rgba(245,181,85,.19);}
+  .brand span{color:#d5c3a3;font-size:10px;letter-spacing:.07em;}
+  .nav-btn {background:rgba(245,231,204,.055);border-color:rgba(243,193,119,.23);color:#e6ddcd;min-height:37px;transition:background .2s,transform .2s,border-color .2s;}
+  .nav-btn.active {background:linear-gradient(180deg,#ffcf83,#efa54e);border-color:#ffda9b;color:#292232;box-shadow:0 2px 12px rgba(235,167,83,.24);}
+  .nav-btn:active,.small-btn:active,.chip:active{transform:scale(.975);}
+  button:focus-visible,.chip:focus-visible,input:focus-visible,select:focus-visible{outline:2px solid #ffe1a4;outline-offset:2px;}
+  .page {padding:18px clamp(12px,3vw,24px) 24px;}
+  .play-wrap{max-width:860px;gap:15px;}
+  .festival-heading{text-align:center;padding:2px 6px 0;}
+  .festival-heading .eyebrow{font-size:10px;letter-spacing:.3em;color:#e5bb7b;font-weight:700;}
+  .festival-heading h2{font-family:'Shippori Antique B1',sans-serif;font-weight:400;font-size:clamp(18px,4vw,24px);margin:2px 0 0;color:#fff3df;letter-spacing:.11em;}
+  .festival-heading h2::before,.festival-heading h2::after{content:"✧";font-size:12px;vertical-align:middle;color:#e7aa68;margin:0 12px;}
+  .wheel-row{align-items:flex-start;gap:12px;}
+  .wheel-col {
+    position:relative;
+    overflow:hidden;
+    isolation:isolate;
+    background:radial-gradient(circle at 50% 44%,#2b3950 0%,#1c2942 48%,#111c31 78%,#142034 100%);
+    border:1px solid rgba(246,199,125,.36);
+    padding:clamp(8px,2.2vw,15px);
+    box-shadow:0 12px 40px rgba(4,8,21,.35),inset 0 0 0 4px rgba(223,171,95,.04),inset 0 0 60px rgba(10,17,31,.5);
+  }
+  .wheel-col::before {
+    content:"";
+    position:absolute;
+    inset:7px;
+    border:1px solid rgba(238,189,112,.20);
+    border-radius:17px;
+    pointer-events:none;
+  }
+  .wheel-col::after {
+    content:"";
+    position:absolute;
+    inset:0;
+    pointer-events:none;
+    background:
+      radial-gradient(circle at 8% 8%,rgba(255,207,135,.35) 0 1px,transparent 2px),
+      radial-gradient(circle at 91% 16%,rgba(255,207,135,.32) 0 1px,transparent 2px),
+      radial-gradient(circle at 15% 82%,rgba(255,207,135,.27) 0 1px,transparent 2px),
+      radial-gradient(circle at 85% 87%,rgba(255,207,135,.3) 0 1px,transparent 2px);
+  }
+  #wheelSvg {position:relative;z-index:1;overflow:visible;filter:drop-shadow(0 13px 14px rgba(0,0,0,.22));}
+  #wheelSvg .ring-seg path{stroke:#23304a;stroke-width:1.8;}
+  #wheelSvg .ring-seg text{stroke:rgba(255,249,230,.48);stroke-width:2px;}
+  #wheelSvg .hub circle{fill:#f3b75f;stroke:#fff0c7;stroke-width:5px;filter:drop-shadow(0 4px 11px rgba(0,0,0,.45));}
+  #wheelSvg .hub.spinning circle{fill:#d85e4d;stroke:#ffe5d3;}
+  #wheelSvg .hub.inert circle{fill:#5f667a;stroke:#d4d1ca;}
+  #wheelSvg .hub text{fill:#20253a;}
+  #wheelSvg .pointer{fill:#df604c;stroke:#ffe3ae;stroke-width:3px;}
+  .side-controls{gap:10px;}
+  .ring-btn {background:linear-gradient(145deg,#273148,#182338);border-color:rgba(246,194,114,.23);box-shadow:0 4px 14px rgba(0,0,0,.12);transition:transform .2s,border-color .2s;min-height:54px;color:var(--ink);}
+  .ring-btn:active{transform:scale(.98);}
+  .ring-btn .rb-icon{background:linear-gradient(#ffe0a3,#f0ad5d);}
+  .ring-btn.spinning{border-color:#e8775b;}
+  .hint {font-size:12px;line-height:1.7;color:#d7cbbc;}
+  .hint b{color:#ffe0a6;}
+  .results-strip,.card {
+    background:linear-gradient(145deg,rgba(35,45,69,.96),rgba(23,33,53,.98));
+    border:1px solid rgba(241,195,122,.26);
+    box-shadow:0 8px 27px rgba(0,0,0,.14),inset 0 1px 0 rgba(255,244,208,.05);
+  }
+  .results-strip {position:relative;overflow:hidden;padding:15px;}
+  .results-strip::before,.card::before{content:"";height:2px;display:block;background:linear-gradient(90deg,transparent,#eeb66f 38%,#f8d5a0 50%,#eeb66f 62%,transparent);opacity:.7;margin:-15px -15px 12px;}
+  .results-strip h2 {font-size:14px;color:#ffd393;margin-bottom:12px;}
+  .results-strip h2::before{content:"✦";margin-right:7px;color:#f5c87a;}
+  .results-strip h2 button{margin-left:auto;border:1px solid var(--line);border-radius:8px;padding:5px 9px;color:#e4c6a0;}
+  .omikuji{border:1px solid rgba(245,196,118,.25);border-left:4px solid #e7af61;background:linear-gradient(135deg,#33405a,#202d47);box-shadow:0 4px 15px rgba(0,0,0,.12);border-radius:12px;padding:11px;}
+  .omikuji .oring{color:#e1c8a4;}
+  .omikuji .oitem{color:#fff5df;}
+  .footnote{color:#cfb994;letter-spacing:.025em;font-size:11px;}
+  .settings-wrap{max-width:720px;gap:16px;}
+  .settings-heading{text-align:center;padding:1px 0 0;}
+  .settings-heading .eyebrow{font-size:10px;letter-spacing:.27em;color:#e5bb7b;}
+  .settings-heading h2{font-family:'Shippori Antique B1',sans-serif;margin:3px 0 0;font-size:20px;letter-spacing:.13em;font-weight:400;color:#fff1d8;}
+  .card{position:relative;overflow:hidden;padding:17px;}
+  .card::before{margin:-17px -17px 15px;}
+  .card h2{font-size:15px;color:#ffd291;letter-spacing:.07em;}
+  .seg-label{color:#e2c9ab;font-size:12px;}
+  .chip {padding:9px 7px;min-height:40px;background:#1d2b43;color:#e5d6be;border-color:rgba(245,191,117,.25);transition:background .18s,transform .18s;}
+  .chip.active{background:linear-gradient(180deg,#ffd08a,#efa957);border-color:#ffdd9f;color:#24243b;box-shadow:0 3px 13px rgba(240,176,94,.18);}
+  .chip.warn.active{background:#a8413c;border-color:#e97866;color:#fff5e5;}
+  .ring-row,.preset-row{background:rgba(11,21,37,.40);border-color:rgba(240,188,115,.20);box-shadow:inset 0 1px 0 rgba(255,255,255,.025);}
+  .ring-row{border-radius:14px;padding:13px;}
+  .ring-name{color:#fff5e5;border-bottom-color:rgba(245,199,135,.25);}
+  .icon-btn,.small-btn{color:#e9d6b7;border-color:rgba(245,193,119,.27);min-height:32px;}
+  .small-btn{background:rgba(241,187,116,.06);border-radius:9px;padding:8px 11px;}
+  .item-row input[type=text],.item-row input[type=number],.force-select,.save-row input{background:#131f33;color:#fff5e4;border-color:rgba(243,193,121,.26);}
+  .force-select.armed{color:#ff9f8c;border-color:#eb7464;}
+  .add-ring-btn{border-color:rgba(242,188,107,.43);color:#ffcb86;background:rgba(242,188,107,.035);padding:12px;}
+  .modal-overlay{background:rgba(5,12,24,.74);backdrop-filter:blur(4px);}
+  .modal-box{border-color:rgba(248,191,110,.42);box-shadow:0 24px 70px rgba(0,0,0,.48);}
+  .modal-actions button.confirm{background:linear-gradient(#ffcf86,#eaa154);border-color:#ffdb9e;color:#1b2741;}
+  .toast{background:#222c40;border-color:#ecc084;}
+  @media (hover:hover){.nav-btn:hover,.ring-btn:hover,.small-btn:hover{border-color:rgba(255,212,145,.60);}}
+  @media (max-width:640px){
+    .topbar{padding-top:calc(8px + var(--safe-t));padding-bottom:9px;gap:8px;}
+    .brand span{display:none;}
+    .nav{gap:5px;}
+    .nav-btn{padding:7px 10px;font-size:12px;min-height:34px;}
+    .page{padding:10px 10px 20px;}
+    .play-wrap{gap:10px;}
+    .festival-heading h2{font-size:17px;}
+    .festival-heading .eyebrow{font-size:9px;}
+    .wheel-col{min-width:0;width:100%;max-width:min(440px,100%);padding:7px;}
+    .wheel-col::before{inset:5px;border-radius:16px;}
+    .wheel-row{gap:8px;}
+    .side-controls{gap:7px;}
+    .ring-btn{min-height:49px;padding:7px;}
+    .results-strip{padding:12px;}
+    .results-strip::before{margin:-12px -12px 10px;}
+    .card{padding:14px;}
+    .card::before{margin:-14px -14px 12px;}
+    .omikuji{flex-basis:115px;padding:8px;}
+  }
+  @media (prefers-reduced-motion:reduce){
+    *,*::before,*::after{scroll-behavior:auto!important;transition-duration:.01ms!important;}
+    .omikuji{animation:none;}
+  }
+
+
+  /* GURUKUJI — RING POP / image-backed theme v1; mechanics unchanged */
+  :root{--bg:#44caff;--bg-glow:none;--panel:#ffffff;--panel-alt:#ecf9ff;--line:#90d9fb;--ink:#174c87;--muted:#547da8;--amber:#ffc83d;--red:#f43c99;--radius-lg:23px;--radius-md:15px;}
+  html{background:#58c8ff}
+  body{background:#4ec7ff url('./assets/images/backgrounds/bg_main.webp') center top / 100% 100% fixed no-repeat;color:#174c87;line-height:1.5}
+  body::before{display:none}
+  .topbar{background:transparent;border:0;box-shadow:none;padding:calc(6px + var(--safe-t)) 12px 0;gap:5px;justify-content:center}
+  .brand{width:100%;justify-content:center;align-items:center}
+  .brand::before{display:none}
+  .brand .pop-logo{display:block;width:clamp(160px,45vw,270px);height:auto;max-height:124px;object-fit:contain}
+  .visually-hidden{position:absolute!important;width:1px;height:1px;padding:0;margin:-1px;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap;border:0}
+  .nav{width:100%;justify-content:center;gap:8px}
+  .nav-btn{background:linear-gradient(#53d8ff,#0889f0);border:3px solid white;border-radius:999px;box-shadow:0 4px 0 #1682d8,0 6px 14px #178dc24f;color:white;font-weight:900;min-height:39px;padding:6px 16px;text-shadow:0 1px 2px #1264ac}
+  .nav-btn.active{background:linear-gradient(#ff9ad3,#f33093);border-color:white;color:white;box-shadow:0 4px 0 #ce3785,0 6px 14px #ce378549}
+  .nav-btn:active{transform:translateY(2px);box-shadow:0 2px 0 #1682d8}
+  .page{padding:8px 11px 22px}
+  .play-wrap{gap:8px;max-width:860px}
+  .festival-heading{text-align:center;padding:0}
+  .festival-heading .eyebrow{display:none}
+  .festival-heading h2{font-family:'Zen Kaku Gothic New',sans-serif;font-size:clamp(13px,3.4vw,17px);color:#1475ba;text-shadow:0 2px 0 white;letter-spacing:.02em;font-weight:900;margin:0}
+  .wheel-row{gap:9px;align-items:center}
+  .wheel-col{position:relative;background:transparent;border:0;box-shadow:none;padding:0;max-width:520px;min-width:0;width:100%;flex:1 1 260px;overflow:visible}
+  .wheel-col::before,.wheel-col::after{display:none}
+  #wheelSvg{filter:drop-shadow(0 9px 10px rgba(0,107,169,.23));width:100%;overflow:visible}
+  #wheelSvg .ring-seg path{stroke:white;stroke-width:2.3}
+  #wheelSvg .ring-seg text{fill:#174c87;stroke:#ffffffdf;stroke-width:2.7px;font-weight:900}
+  #wheelSvg .hub circle{fill:#fff9dc;stroke:#ffffff;stroke-width:3}
+  #wheelSvg .hub.spinning circle{fill:#fff9dc;stroke:#ffffff}
+  #wheelSvg .hub.inert circle{fill:#e9f2f7;stroke:white}
+  #wheelSvg .hub text{fill:#174c87;stroke:rgba(255,255,255,.85);stroke-width:2px;paint-order:stroke fill;font-weight:900;font-size:21px}
+  #wheelSvg .hub.inert text{font-size:12px;fill:#174c87}
+  #wheelSvg .pointer{opacity:0}
+  .pop-spin-btn{display:block;align-self:center;border:0;background:transparent;padding:0;width:min(64vw,280px);cursor:pointer;filter:drop-shadow(0 6px 5px rgba(0,104,173,.25));transition:transform .14s}
+  .pop-spin-btn img{width:100%;height:auto;display:block}
+  .pop-spin-btn.is-spinning{filter:drop-shadow(0 6px 12px rgba(255,26,135,.5))}
+  .pop-spin-btn:active{transform:scale(.955)}
+  .pop-spin-btn[hidden]{display:none!important}
+  .hint{font-size:12px;color:#1666a2;text-shadow:0 1px white;font-weight:700}
+  .hint b{color:#0d4b85}
+  .results-strip,.card{background:rgba(255,255,255,.96);border:3px solid #a3e2ff;box-shadow:0 7px 0 #40b6e8a3,0 11px 20px #178bc438;border-radius:22px}
+  .results-strip{padding:12px}
+  .results-strip::before,.card::before{display:none}
+  .results-strip h2,.card h2{color:#0966b3;font-size:15px;font-weight:900}
+  .results-strip h2::before{content:'⭐';color:#fdbc1f}
+  .results-strip h2 button{color:#246fac;border-color:#9de4ff;background:white;border-radius:12px}
+  .omikuji{background:#f4fbff;border:2px solid #beeafa;border-left:6px solid #fa59a4;border-radius:13px;box-shadow:none}
+  .omikuji .oring{color:#487eaa}.omikuji .oitem{color:#164976}
+  .footnote{color:#136da9;font-weight:700;text-shadow:0 1px white}
+  .settings-heading .eyebrow{display:none}
+  .settings-heading h2{font-family:'Zen Kaku Gothic New',sans-serif;color:white;background:linear-gradient(#58d5ff,#058ef0);border:3px solid white;border-radius:22px;padding:8px 15px;box-shadow:0 4px 0 #187dcc;font-size:20px;font-weight:900;letter-spacing:.03em}
+  .card{padding:14px}
+  .card h2{margin:0 0 10px}
+  .seg-label,.force-note{color:#476f9d}
+  .chip{background:#e9f8ff;border:2px solid #b7e5ff;color:#236da5;border-radius:20px;font-weight:700}
+  .chip.active{background:linear-gradient(#ff94d1,#f43e9a);border-color:white;color:#fff;box-shadow:0 3px 0 #e43f8e}
+  .chip.warn.active{background:#f351a3;border-color:white;color:#fff}
+  .ring-row,.preset-row{background:#f0faff;border:2px solid #c5e8fb;box-shadow:none;border-radius:17px}
+  .ring-name{color:#174c87;border-bottom-color:#9fceee}
+  .icon-btn,.small-btn{background:#fff;color:#106eb5;border:2px solid #b9def5;border-radius:10px;font-weight:700}
+  .item-row input[type=text],.item-row input[type=number],.force-select,.save-row input{background:white;color:#174c87;border:2px solid #b8dff5;border-radius:10px}
+  .force-select.armed{color:#d42e80;border-color:#f886c6}
+  .add-ring-btn{background:white;border:2px dashed #74c8f4;color:#1476b7;font-weight:800}
+  .ring-btn{background:#f2fbff;border:2px solid #9edffb;color:#174c87;box-shadow:0 3px 0 #7ccbf1}
+  .ring-btn .rb-status{color:#5077a2}
+  .ring-btn .rb-icon{background:#f849a1;color:#fff}
+  .ring-btn.spinning{border-color:#f74aa1}
+  .modal-overlay{background:#0b3f76aa;backdrop-filter:blur(4px)}
+  .modal-box{background:white;color:#174c87;border:3px solid #7cd1fa}
+  .toast{background:#196db1;border:2px solid white;color:white}
+  @media(max-width:640px){.topbar{padding:calc(4px + var(--safe-t)) 7px 0}.brand .pop-logo{width:min(52vw,220px)}.nav-btn{min-height:36px;font-size:12px;padding:5px 10px}.page{padding:7px 7px 16px}.play-wrap{gap:5px}.wheel-col{max-width:100%;padding:0}.pop-spin-btn{width:min(57vw,260px)}.card{padding:12px}}
+  @media(prefers-reduced-motion:reduce){.pop-spin-btn{transition:none}}
+
+
+  /* RINGPOP phase 2 — adopted image buttons and responsive layout */
+  body{background-size:cover;background-position:center top;background-attachment:scroll}
+  .pop-header-actions{position:absolute;top:calc(var(--safe-t) + 10px);left:12px;right:12px;width:auto;justify-content:space-between;align-items:center;z-index:5;pointer-events:none}
+  .pop-header-actions>button{pointer-events:auto}
+  .pop-header-actions #muteBtn{order:2;margin-left:auto;margin-right:4px;min-height:38px;padding:5px 10px}
+  .pop-header-actions #helpBtn{order:1}
+  .pop-header-actions [data-page="settings"]{order:3}
+  .nav-btn.pop-header-icon,.nav-btn.pop-header-icon.active{border:0;background:transparent;box-shadow:none;padding:0;width:clamp(40px,10vw,52px);height:clamp(40px,10vw,52px);display:inline-flex;align-items:center;justify-content:center}
+  .pop-header-icon img{width:100%;height:100%;object-fit:contain;display:block}
+  .pop-action-btn,.pop-header-icon{transition:transform .16s ease}
+  .pop-action-btn:active,.pop-header-icon:active{transform:scale(.93)}
+  .pop-actions{display:flex;align-items:center;justify-content:center;gap:clamp(4px,2vw,12px);width:100%;max-width:550px;margin:-3px auto 1px}
+  .pop-action-btn{border:0;background:transparent;cursor:pointer;min-width:0;width:33.33%;padding:0;filter:drop-shadow(0 4px 4px rgba(0,85,165,.20))}
+  .pop-action-btn img{display:block;width:100%;height:auto}
+  #playPage{padding-bottom:calc(14px + var(--safe-b))}
+  .play-wrap{gap:7px}
+  .wheel-row{flex-direction:column;align-items:center}
+  .wheel-col{flex:0 1 auto;width:min(100%,510px)}
+  .side-controls{width:100%;max-width:510px;flex-direction:row;flex-wrap:wrap;gap:5px;justify-content:center}
+  .ring-btn{width:auto;flex:1 1 42%;min-width:120px;max-width:245px;min-height:44px;padding:6px}
+  .ring-btn .rb-info{display:flex;flex-direction:column}
+  .ring-btn .rb-label{font-size:12px}
+  .ring-btn .rb-status{font-size:10px}
+  .pop-spin-btn{width:min(58vw,280px)}
+  .history-wrap{width:100%;max-width:680px;margin:0 auto;padding-bottom:var(--safe-b)}
+  .pop-page-title{margin:5px 0 12px;color:white;text-align:center;font-size:22px;font-weight:900;text-shadow:0 2px 3px #1173b7;background:linear-gradient(#59d8ff,#048df0);border:3px solid white;border-radius:999px;padding:10px}
+  .history-toolbar{display:flex;justify-content:space-between;gap:8px;margin-bottom:12px}
+  .history-record,.history-empty{background:rgba(255,255,255,.96);border:3px solid #a3e2ff;border-radius:19px;padding:12px 14px;margin-bottom:12px;box-shadow:0 5px 0 #40b6e8a3}
+  .history-date{font-size:12px;font-weight:800;color:#2871aa;margin-bottom:8px}
+  .history-item{display:flex;gap:12px;align-items:center;justify-content:space-between;padding:6px;border-radius:9px;background:#eaf8ff;margin:4px 0;color:#245988;font-size:13px}
+  .history-item strong{color:#0c4686;font-size:15px}
+  .history-empty{font-weight:700;color:#245988}
+  @media(max-width:640px){
+    .topbar{position:relative;min-height:calc(74px + var(--safe-t));padding-top:calc(3px + var(--safe-t));}
+    .brand .pop-logo{width:min(57vw,230px)}
+    .pop-header-actions{top:calc(var(--safe-t) + 7px);left:6px;right:6px}
+    .nav-btn.pop-header-icon{width:39px;height:39px}
+    .pop-header-actions #muteBtn{min-height:31px;padding:3px 8px;font-size:12px}
+    .page{padding:4px 7px 10px}
+    .play-wrap{gap:4px}
+    .festival-heading h2{font-size:12px}
+    .pop-spin-btn{width:min(55vw,225px)}
+    .pop-actions{gap:2px}
+    .ring-btn{min-height:40px}
+  }
+
+  /* phase 3: history browsing + starter templates */
+  .history-search-box{display:flex;flex-wrap:wrap;gap:10px;align-items:center;background:#fff;border:2px solid #b5e7ff;border-radius:17px;padding:12px;margin:0 0 8px}
+  .history-search-box input[type=search]{flex:1;min-width:180px;font-size:16px;padding:10px 12px;border:2px solid #c9e9fc;border-radius:12px;color:#184e82;background:#f6fcff}
+  .history-filter{display:flex;gap:6px;align-items:center;font-weight:800;font-size:12px;color:#245988;cursor:pointer}
+  .history-filter input{width:19px;height:19px;accent-color:#ff85b5}
+  .history-count{color:#20659e;font-size:12px;font-weight:800;text-align:right;margin:0 2px 10px}
+  .history-record-head{display:flex;flex-wrap:wrap;align-items:center;justify-content:space-between;gap:8px;margin-bottom:8px}
+  .history-record-head .history-date{margin:0}
+  .history-record-actions{display:flex;gap:5px;align-items:center}
+  .history-icon-btn{padding:7px 10px;border:2px solid #b6e4ff;border-radius:10px;background:white;color:#246cab;font-size:13px;font-weight:900;cursor:pointer}
+  .history-icon-btn[data-hact=favorite]{color:#e69b0b;font-size:20px;line-height:1}
+  .history-icon-btn.delete{border-color:#ffd0dc;color:#c84f72}
+  .template-list{display:grid;grid-template-columns:repeat(auto-fit,minmax(210px,1fr));gap:10px}
+  .template-row{display:flex;align-items:center;gap:10px;justify-content:space-between;padding:12px;background:#f2faff;border:2px solid #c4eaff;border-radius:15px;color:#175d96}
+  .template-row strong{display:block;font-size:15px}
+  .template-row small{display:block;font-size:11px;margin-top:4px;color:#4e86ac}
+  @media(max-width:450px){.history-search-box{display:block}.history-search-box input[type=search]{width:100%;margin-bottom:10px}.template-list{grid-template-columns:1fr}}
+
+/* Phase 4: four deliberately different visual languages. Theme is purely visual. */
+.theme-picker{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.theme-tile{appearance:none;position:relative;min-width:0;min-height:124px;border:3px solid transparent;border-radius:16px;padding:11px;text-align:left;cursor:pointer;display:flex;flex-direction:column;justify-content:space-between;gap:8px;transition:transform .12s,border-color .12s;box-shadow:0 3px 10px #1730521f}
+.theme-tile:focus-visible{outline:3px solid #ffb320;outline-offset:3px}
+.theme-tile[aria-pressed="true"]{border-color:#ffbe22;outline:2px solid #fff;box-shadow:0 0 0 3px #e8a11a}
+.theme-tile strong{font-size:15px}.theme-tile small{font-size:11px;line-height:1.45}.theme-tile .theme-rings{display:flex;align-items:center;justify-content:center;align-self:center;width:56px;height:56px;border-radius:50%;border:8px solid var(--sample1);box-shadow:inset 0 0 0 8px var(--sample2),inset 0 0 0 16px var(--sample3);background:var(--sample4)}
+.theme-tile[data-pick="pop"]{background:linear-gradient(#a5ecff,#e8f9ff);color:#1256a0;--sample1:#ff58a5;--sample2:#ffdc4e;--sample3:#6ce0bb;--sample4:#765fe2}
+.theme-tile[data-pick="stylish"]{background:linear-gradient(135deg,#101d34,#283b59);color:#e5f6ff;--sample1:#30d3e7;--sample2:#5689fa;--sample3:#ac84fd;--sample4:#e6f4ff}
+.theme-tile[data-pick="simple"]{background:#fafbfc;color:#263744;border:1px solid #ced8df;--sample1:#8bb7d5;--sample2:#a8d3c2;--sample3:#e4bca9;--sample4:#f1f2f3}
+.theme-tile[data-pick="dark"]{background:#090b13;color:#f4f5ff;--sample1:#9460ff;--sample2:#25d3ce;--sample3:#ff5f9c;--sample4:#13182e}
+/* Three non-POP styles do not borrow any of POP's illustrated assets. */
+body[data-theme]:not([data-theme="pop"]){background-image:none!important;background-attachment:scroll!important;font-family:system-ui,-apple-system,'Zen Kaku Gothic New',sans-serif}
+body[data-theme]:not([data-theme="pop"]) .brand .pop-logo,
+body[data-theme]:not([data-theme="pop"]) .pop-header-icon img,
+body[data-theme]:not([data-theme="pop"]) .pop-action-btn img,
+body[data-theme]:not([data-theme="pop"]) .pop-spin-btn img,
+body[data-theme]:not([data-theme="pop"]) #wheelSvg .pop-wheel-frame,
+body[data-theme]:not([data-theme="pop"]) #wheelSvg .pop-wheel-pointer-art,
+body[data-theme]:not([data-theme="pop"]) #wheelSvg .pop-hub-art{display:none}
+body[data-theme]:not([data-theme="pop"]) .brand h1.visually-hidden{position:static!important;clip:auto;width:auto;height:auto;margin:0;overflow:visible;white-space:normal;font-family:inherit;font-size:clamp(22px,5vw,30px);font-weight:750;letter-spacing:.04em}
+body[data-theme]:not([data-theme="pop"]) .topbar{padding:calc(68px + var(--safe-t)) 12px 12px;min-height:0;justify-content:center}
+body[data-theme]:not([data-theme="pop"]) .brand{justify-content:center}
+body[data-theme]:not([data-theme="pop"]) .brand h1.visually-hidden{font-size:clamp(17px,4.8vw,25px);white-space:normal;text-align:center;line-height:1.3}
+body[data-theme]:not([data-theme="pop"]) .pop-header-actions{top:calc(12px + var(--safe-t));left:12px;right:12px}
+body[data-theme]:not([data-theme="pop"]) .nav-btn.pop-header-icon{width:42px;height:42px;border:1px solid currentColor;background:transparent;border-radius:12px;box-shadow:none}
+body[data-theme]:not([data-theme="pop"]) #helpBtn::after{content:'?';font-size:23px;font-weight:700}
+body[data-theme]:not([data-theme="pop"]) .nav-btn[data-page="settings"]::after{content:'⚙';font-size:23px}
+body[data-theme]:not([data-theme="pop"]) .festival-heading h2{color:var(--muted);text-shadow:none;font-size:13px;letter-spacing:.08em}
+body[data-theme]:not([data-theme="pop"]) #wheelSvg .pointer{opacity:1;filter:none;stroke:var(--ink);stroke-width:1.5}
+body[data-theme]:not([data-theme="pop"]) #wheelSvg .hub circle{fill:var(--panel);stroke:var(--line);stroke-width:4;filter:none}
+body[data-theme]:not([data-theme="pop"]) #wheelSvg .hub text{fill:var(--ink);stroke:none}
+body[data-theme]:not([data-theme="pop"]) #wheelSvg .ring-seg text{fill:#122039;stroke:#ffffffa6;stroke-width:2}
+body[data-theme]:not([data-theme="pop"]) .pop-spin-btn{height:65px;max-width:235px;border:0;border-radius:var(--radius-md);background:var(--accent-action);color:var(--action-text);filter:none;box-shadow:0 5px 14px #0002;font-weight:750;font-size:22px}
+body[data-theme]:not([data-theme="pop"]) .pop-spin-btn::after{content:'まわす'}
+body[data-theme]:not([data-theme="pop"]) .pop-spin-btn.is-spinning::after{content:'ストップ'}
+body[data-theme]:not([data-theme="pop"]) .pop-action-btn{display:inline-flex;align-items:center;justify-content:center;height:48px;min-width:0;border:1px solid var(--line);border-radius:var(--radius-md);background:var(--panel);color:var(--ink);box-shadow:none;filter:none;font-size:13px;font-weight:650}
+body[data-theme]:not([data-theme="pop"]) #popPresetBtn::after{content:'プリセット'}
+body[data-theme]:not([data-theme="pop"]) #popHistoryBtn::after{content:'履歴'}
+body[data-theme]:not([data-theme="pop"]) #popShareBtn::after{content:'共有'}
+body[data-theme]:not([data-theme="pop"]) .results-strip,
+body[data-theme]:not([data-theme="pop"]) .card,
+body[data-theme]:not([data-theme="pop"]) .history-record,
+body[data-theme]:not([data-theme="pop"]) .history-empty{background:var(--panel);color:var(--ink);border:1px solid var(--line);box-shadow:none;border-radius:var(--radius-lg)}
+body[data-theme]:not([data-theme="pop"]) .card h2,
+body[data-theme]:not([data-theme="pop"]) .results-strip h2{color:var(--ink)}
+body[data-theme]:not([data-theme="pop"]) .results-strip h2::before{content:none}
+body[data-theme]:not([data-theme="pop"]) .settings-heading h2,
+body[data-theme]:not([data-theme="pop"]) .pop-page-title{background:none;border:none;box-shadow:none;color:var(--ink);text-shadow:none;border-radius:0;padding:4px 0;font-size:22px}
+body[data-theme]:not([data-theme="pop"]) .ring-row,
+body[data-theme]:not([data-theme="pop"]) .preset-row,
+body[data-theme]:not([data-theme="pop"]) .history-item,
+body[data-theme]:not([data-theme="pop"]) .omikuji{background:var(--panel-alt);color:var(--ink);border:1px solid var(--line);box-shadow:none}
+body[data-theme]:not([data-theme="pop"]) .omikuji .oring,
+body[data-theme]:not([data-theme="pop"]) .omikuji .oitem,
+body[data-theme]:not([data-theme="pop"]) .history-item strong,
+body[data-theme]:not([data-theme="pop"]) .history-empty,
+body[data-theme]:not([data-theme="pop"]) .history-date,
+body[data-theme]:not([data-theme="pop"]) .footnote,
+body[data-theme]:not([data-theme="pop"]) .hint,
+body[data-theme]:not([data-theme="pop"]) .hint b{color:var(--ink);text-shadow:none}
+body[data-theme]:not([data-theme="pop"]) .chip,
+body[data-theme]:not([data-theme="pop"]) .small-btn,
+body[data-theme]:not([data-theme="pop"]) .icon-btn,
+body[data-theme]:not([data-theme="pop"]) .add-ring-btn,
+body[data-theme]:not([data-theme="pop"]) .ring-btn,
+body[data-theme]:not([data-theme="pop"]) .history-search-box,
+body[data-theme]:not([data-theme="pop"]) .history-search-box input,
+body[data-theme]:not([data-theme="pop"]) input[type=text],
+body[data-theme]:not([data-theme="pop"]) input[type=number],
+body[data-theme]:not([data-theme="pop"]) .force-select{background:var(--panel-alt);border:1px solid var(--line);color:var(--ink);box-shadow:none;border-radius:var(--radius-md)}
+body[data-theme]:not([data-theme="pop"]) .ring-btn .rb-status,
+body[data-theme]:not([data-theme="pop"]) .seg-label,
+body[data-theme]:not([data-theme="pop"]) .force-note{color:var(--muted)}
+body[data-theme]:not([data-theme="pop"]) .chip.active{background:var(--accent-action);border-color:transparent;color:var(--action-text);box-shadow:none}
+body[data-theme]:not([data-theme="pop"]) .ring-name{color:var(--ink);border-bottom-color:var(--line)}
+body[data-theme]:not([data-theme="pop"]) .modal-box{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+body[data-theme]:not([data-theme="pop"]) .toast{background:var(--panel);color:var(--ink);border:1px solid var(--line)}
+body[data-theme="stylish"]{--bg:#111f34;--panel:#1a2c46;--panel-alt:#253955;--line:#46637d;--ink:#eaf7ff;--muted:#b6cde1;--amber:#48d6e8;--red:#8b8aff;--accent-action:linear-gradient(115deg,#1fc7da,#637de8);--action-text:#fff;--radius-md:10px;--radius-lg:16px;background:linear-gradient(145deg,#0e1b2d 0%,#283c61 50%,#101d2d 100%)!important}
+body[data-theme="stylish"] .brand h1{color:#d9f7ff;text-shadow:none}
+body[data-theme="stylish"] .topbar{border-bottom:1px solid #3d5670}
+body[data-theme="stylish"] #wheelSvg{filter:drop-shadow(0 0 22px #47d2e43b)}
+body[data-theme="stylish"] .wheel-col{padding:4px}
+body[data-theme="simple"]{--bg:#f5f7f9;--panel:#fff;--panel-alt:#f4f6f8;--line:#d4dce2;--ink:#263747;--muted:#637789;--amber:#4380ad;--red:#35759e;--accent-action:#263747;--action-text:#fff;--radius-md:7px;--radius-lg:10px;background:#f5f7f9!important}
+body[data-theme="simple"] .brand h1{color:#263747;text-shadow:none;font-weight:600}
+body[data-theme="simple"] .topbar{border-bottom:1px solid #dde5ec}
+body[data-theme="simple"] #wheelSvg{filter:none}
+body[data-theme="simple"] .wheel-col{padding:2px}
+body[data-theme="simple"] .pop-spin-btn{box-shadow:none}
+body[data-theme="dark"]{--bg:#080b14;--panel:#111827;--panel-alt:#1b2334;--line:#394153;--ink:#f5f7fb;--muted:#b0bfd0;--amber:#8d78ff;--red:#d85bf3;--accent-action:#916aff;--action-text:#fff;--radius-md:12px;--radius-lg:18px;background:radial-gradient(ellipse at 50% 14%,#24203f 0%,#0b101c 48%,#070911 100%)!important}
+body[data-theme="dark"] .brand h1{color:#fff;text-shadow:0 0 14px #946aff60}
+body[data-theme="dark"] #wheelSvg{filter:drop-shadow(0 0 16px #8668e84c)}
+body[data-theme="dark"] .pop-spin-btn{box-shadow:0 0 15px #8964ff65}
+@media(max-width:360px){.theme-picker{gap:7px}.theme-tile{padding:8px;min-height:112px}.theme-tile strong{font-size:13px}}
+
+/* Navigation visible from every point in the long Settings / Presets view. */
+  .settings-return-bar{position:sticky;top:0;z-index:20;display:flex;justify-content:flex-start;padding:6px 0 9px;pointer-events:none;}
+  .settings-return-btn{pointer-events:auto;appearance:none;min-height:44px;padding:9px 18px;border-radius:999px;background:#fff;color:#086bb7;border:3px solid #fff;box-shadow:0 4px 0 #278cce,0 5px 14px #1567a64d;font:800 14px/1.3 'Zen Kaku Gothic New',sans-serif;cursor:pointer;white-space:nowrap;}
+  .settings-return-btn:focus-visible{outline:3px solid #ffb72e;outline-offset:3px;}
+  .settings-return-footer{display:flex;justify-content:center;padding:4px 0 calc(14px + var(--safe-b));}
+  .settings-return-footer .settings-return-btn{min-width:200px;}
+  body[data-theme="stylish"] .settings-return-btn{background:#1d3856;color:#bdefff;border:1px solid #5598b4;border-radius:9px;box-shadow:0 3px 12px #0003;}
+  body[data-theme="simple"] .settings-return-btn{background:#fff;color:#334254;border:1px solid #b8c5ce;border-radius:8px;box-shadow:none;}
+  body[data-theme="dark"] .settings-return-btn{background:#1b1830;color:#e8ddff;border:1px solid #9377d7;border-radius:9px;box-shadow:0 0 12px #8a65e43d;}
+
+  /* Phase 5: theme-aware presentation controls */
+  .effects-options{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}
+  .effects-options button{font:700 13px/1.35 inherit;font-family:inherit;cursor:pointer;border:1px solid var(--line);border-radius:12px;padding:11px 13px;min-height:44px;background:var(--panel-alt);color:var(--ink)}
+  .effects-options button[aria-pressed="true"]{background:var(--amber);border-color:var(--amber);color:#17263a;box-shadow:0 3px 10px #0002}
+  body[data-theme="pop"] .effects-options button[aria-pressed="true"]{background:#ff67a7;color:white;border:3px solid white;border-radius:18px;box-shadow:0 4px 0 #da3f84}
+  body[data-theme="simple"] .effects-options button{border-radius:7px;box-shadow:none}
+  body[data-theme="simple"] .effects-options button[aria-pressed="true"]{background:#d6e5ee;color:#243445;border:1px solid #648eaa}
+  body[data-theme="dark"] .effects-options button[aria-pressed="true"]{background:#54448b;color:white;border:1px solid #aa86fa}
+  body[data-theme="stylish"] .effects-options button[aria-pressed="true"]{background:#186a83;color:white;border:1px solid #65c8dc}
+  .effects-setting-label{font-weight:800;margin:12px 0 0}
+  .effects-help{font-size:12px;line-height:1.6;color:var(--muted);margin:5px 0}
+  /* Result celebration: visible glints, rather than a near-invisible 0.55s scale. */
+  .omikuji.result-sparkle{position:relative;isolation:isolate;overflow:visible;animation:gurukuji-result-pop 700ms ease-out both}
+  .omikuji.result-sparkle .result-glint{position:absolute;z-index:3;pointer-events:none;line-height:1;
+    font-family:system-ui,sans-serif;font-weight:900;color:#ffbc20;text-shadow:0 1px 0 #fff,0 0 7px #fff8aa,0 0 15px #ffba50;
+    animation:gurukuji-glint 1400ms ease-out both;}
+  .result-glint:nth-child(2){left:7%;top:-14px;font-size:28px;--dx:-9px;--dy:-11px;animation-delay:90ms!important}
+  .result-glint:nth-child(3){right:7%;top:-12px;font-size:24px;--dx:13px;--dy:-15px;animation-delay:200ms!important}
+  .result-glint:nth-child(4){right:23%;bottom:-8px;font-size:19px;--dx:7px;--dy:10px;animation-delay:320ms!important}
+  .result-glint:nth-child(5){left:26%;bottom:-9px;font-size:18px;--dx:-8px;--dy:12px;animation-delay:140ms!important}
+  @keyframes gurukuji-result-pop{0%{transform:scale(.96)}50%{transform:scale(1.045)}100%{transform:scale(1)}}
+  @keyframes gurukuji-glint{0%{transform:translate(0,6px) scale(.3) rotate(-30deg);opacity:0}
+    19%{opacity:1}48%{transform:translate(var(--dx),var(--dy)) scale(1.25) rotate(18deg);opacity:1}
+    100%{transform:translate(calc(var(--dx) * 1.4),calc(var(--dy) * 1.4)) scale(.45) rotate(55deg);opacity:0}}
+  @media(prefers-reduced-motion:reduce){.omikuji.result-sparkle,.result-glint{animation:none!important}.result-glint{display:none!important}}
+
+/* Phase 6: theme coherence, readable controls, and iPhone finishing */
+.pop-spin-btn{position:relative;isolation:isolate}
+.spin-stop-label{display:none}
+body[data-theme="pop"] .pop-spin-btn.is-spinning img{visibility:hidden}
+body[data-theme="pop"] .pop-spin-btn.is-spinning{
+  min-height:62px;aspect-ratio:3.65 / 1;border-radius:999px;
+  background:linear-gradient(180deg,#ff9acb 0%,#fb4b9e 63%,#de2782 100%);
+  border:4px solid #fff;box-shadow:0 5px 0 #a82e78,0 9px 17px #cb3b875c;
+  display:flex;align-items:center;justify-content:center;
+}
+body[data-theme="pop"] .pop-spin-btn.is-spinning .spin-stop-label{
+  display:block;position:absolute;inset:0;align-content:center;text-align:center;
+  color:white;font-size:clamp(18px,5vw,28px);font-weight:900;letter-spacing:.06em;
+  text-shadow:0 2px 2px #ac246e;
+}
+body[data-theme]:not([data-theme="pop"]) .spin-stop-label{display:none}
+body[data-theme]:not([data-theme="pop"]) .history-search-box,
+body[data-theme]:not([data-theme="pop"]) .template-row{
+  background:var(--panel);border:1px solid var(--line);border-radius:var(--radius-md);
+  box-shadow:none;color:var(--ink);
+}
+body[data-theme]:not([data-theme="pop"]) .history-search-box input[type=search]{
+  background:var(--panel-alt);border:1px solid var(--line);border-radius:var(--radius-md);color:var(--ink);
+}
+body[data-theme]:not([data-theme="pop"]) .history-search-box input::placeholder{color:var(--muted);opacity:1}
+body[data-theme]:not([data-theme="pop"]) .history-filter,
+body[data-theme]:not([data-theme="pop"]) .history-count,
+body[data-theme]:not([data-theme="pop"]) .template-row strong{color:var(--ink)}
+body[data-theme]:not([data-theme="pop"]) .template-row small{color:var(--muted)}
+body[data-theme]:not([data-theme="pop"]) .history-icon-btn{
+  background:var(--panel-alt);border:1px solid var(--line);color:var(--ink);border-radius:var(--radius-md);
+}
+body[data-theme]:not([data-theme="pop"]) .history-icon-btn.delete{color:var(--ink)}
+body[data-theme]:not([data-theme="pop"]) .ring-btn{color:var(--ink)}
+body[data-theme="simple"] .wheel-col{background:transparent;box-shadow:none;border:0}
+body[data-theme="simple"] #wheelSvg .ring-seg text{fill:#253747;stroke:#fff;stroke-width:2}
+body[data-theme="simple"] #wheelSvg .pointer{fill:#273a4e;stroke:#fff}
+body[data-theme="dark"] #wheelSvg .ring-seg text{fill:#f8f9ff;stroke:#182039;stroke-width:2.5}
+body[data-theme="dark"] #wheelSvg .pointer{fill:#dcb5ff;stroke:#13132a}
+body[data-theme="stylish"] #wheelSvg .ring-seg text{fill:#ecf9ff;stroke:#142b45;stroke-width:2.4}
+body[data-theme="stylish"] #wheelSvg .pointer{fill:#5ae6f1;stroke:#10233a}
+button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visible{
+  outline:3px solid #f9af27;outline-offset:2px;
+}
+@media(max-width:390px){
+  .history-toolbar{gap:6px}
+  .history-toolbar button{min-height:44px;font-size:12px}
+  .history-record-actions{gap:3px}
+  .history-icon-btn{min-height:40px;padding:7px}
+  .pop-action-btn{min-width:0}
+  .effects-options button{flex:1 1 auto}
+}
+@media(prefers-reduced-motion:reduce){
+  .theme-tile,.pop-action-btn,.pop-spin-btn,.pop-header-icon{transition:none!important}
+}
+
 </style>
 </head>
 <body>
@@ -274,31 +778,77 @@
 </script>
 
 <div class="topbar">
-  <div class="brand"><h1>ぐるくじ</h1><span>多重ルーレット</span></div>
-  <div class="nav">
-    <button class="nav-btn" id="muteBtn" title="効果音のオン/オフ">🔊</button>
-    <button class="nav-btn" data-page="play">ルーレット</button>
-    <button class="nav-btn" data-page="settings">⚙ 設定</button>
+  <div class="brand"><img class="pop-logo" src="./assets/images/branding/title_logo.webp" alt="ぐるくじ 多重ルーレット"><h1 class="visually-hidden">ぐるくじ ― 多重ルーレット</h1></div>
+  <div class="nav pop-header-actions">
+    <button class="nav-btn" id="muteBtn" title="効果音のオン/オフ" aria-label="効果音のオンとオフ">🔊</button>
+    <button class="nav-btn pop-header-icon" id="helpBtn" type="button" aria-label="遊び方"><img src="./assets/images/buttons/btn_help.webp" alt=""></button>
+    <button class="nav-btn pop-header-icon" data-page="settings" type="button" aria-label="設定を開く"><img src="./assets/images/buttons/btn_settings.webp" alt=""></button>
   </div>
 </div>
 
 <div class="page" id="playPage">
   <div class="play-wrap">
+    <div class="festival-heading" aria-hidden="true"><h2>何が出るかな？ ワクワク抽選！</h2></div>
     <div class="wheel-row">
       <div class="wheel-col"><svg id="wheelSvg" viewBox="0 0 600 660"></svg></div>
       <div class="side-controls" id="sideControls"></div>
+    </div>
+    <button id="spinPopBtn" class="pop-spin-btn" type="button" aria-label="ルーレットを回す・止める"><img src="./assets/images/buttons/btn_spin.webp" alt=""><span class="spin-stop-label" aria-hidden="true">ストップ</span></button>
+    <div class="pop-actions" aria-label="各種メニュー">
+      <button type="button" class="pop-action-btn" id="popPresetBtn" aria-label="プリセットを開く"><img src="./assets/images/buttons/btn_preset.webp" alt=""></button>
+      <button type="button" class="pop-action-btn" id="popHistoryBtn" aria-label="抽選履歴を開く"><img src="./assets/images/buttons/btn_history.webp" alt=""></button>
+      <button type="button" class="pop-action-btn" id="popShareBtn" aria-label="現在の抽選結果を共有"><img src="./assets/images/buttons/btn_share.webp" alt=""></button>
     </div>
     <div class="hint" id="stageHint"></div>
     <div class="results-strip">
       <h2>結果 <button id="clearResultsBtn">クリア</button></h2>
       <div class="omikuji-grid" id="resultsList"></div>
     </div>
-    <div class="footnote">🎯 何重にも重ねて、運命の一周を回そう</div>
+    <div class="footnote">カラフルなリングで、楽しく決めよう！</div>
   </div>
 </div>
 
 <div class="page" id="settingsPage">
   <div class="settings-wrap">
+    <div class="settings-return-bar"><button type="button" class="settings-return-btn" data-return-play>← ルーレットへ戻る</button></div>
+    <div class="settings-heading" aria-hidden="true"><h2>⚙ ルーレット設定</h2></div>
+    <div class="card" id="themeCard">
+      <h2>🎨 テーマ切り替え</h2>
+      <p class="force-note">見た目だけを切り替えます。リング設定・抽選結果・保存済みプリセットには影響しません。</p>
+      <div class="theme-picker" id="themePicker" role="group" aria-label="画面テーマ">
+        <button type="button" class="theme-tile" data-pick="pop" aria-pressed="true"><strong>POP</strong><span class="theme-rings"></span><small>カラフルで楽しい</small></button>
+        <button type="button" class="theme-tile" data-pick="stylish" aria-pressed="false"><strong>スタイリッシュ</strong><span class="theme-rings"></span><small>近未来のクールな質感</small></button>
+        <button type="button" class="theme-tile" data-pick="simple" aria-pressed="false"><strong>シンプル</strong><span class="theme-rings"></span><small>余白重視・装飾なし</small></button>
+        <button type="button" class="theme-tile" data-pick="dark" aria-pressed="false"><strong>ダーク</strong><span class="theme-rings"></span><small>深い夜色・発光アクセント</small></button>
+      </div>
+      <p class="force-note" id="themeStatus" aria-live="polite">現在のテーマ：POP</p>
+    </div>
+
+    <div class="card" id="effectsCard">
+      <h2>✨ 演出設定</h2>
+      <p class="force-note">抽選の当たりやすさは変わりません。設定は自動で保存されます。</p>
+      <p class="effects-setting-label">回転スピード</p>
+      <div class="effects-options" data-effect="speed" role="group" aria-label="回転スピード">
+        <button type="button" data-value="slow">ゆっくり</button><button type="button" data-value="normal">ふつう</button><button type="button" data-value="fast">はやい</button>
+      </div>
+      <p class="effects-setting-label">停止アニメーション</p>
+      <div class="effects-options" data-effect="stopStyle" role="group" aria-label="停止アニメーション">
+        <button type="button" data-value="pop">ポップ</button><button type="button" data-value="smooth">なめらか</button>
+      </div>
+      <p class="effects-setting-label">効果音</p>
+      <div class="effects-options" data-effect="sound" role="group" aria-label="効果音">
+        <button type="button" data-value="on">ON</button><button type="button" data-value="off">OFF</button>
+      </div>
+      <p class="effects-setting-label">振動</p>
+      <div class="effects-options" data-effect="haptics" role="group" aria-label="振動">
+        <button type="button" data-value="on">ON</button><button type="button" data-value="off">OFF</button>
+      </div>
+      <p class="effects-help">振動は対応環境のみです。iPhoneのSafariでは振動しないことがあります。iOSアプリ版のネイティブ振動は実機検証時に調整します。</p>
+      <p class="effects-setting-label">結果のキラキラ演出</p>
+      <div class="effects-options" data-effect="sparkle" role="group" aria-label="結果演出">
+        <button type="button" data-value="on">ON</button><button type="button" data-value="off">OFF</button>
+      </div>
+    </div>
     <div class="card">
       <h2>回転設定</h2>
       <p class="seg-label">回し方</p>
@@ -324,7 +874,13 @@
       <button class="add-ring-btn" id="addRingBtn">＋ リングを追加</button>
     </div>
 
-    <div class="card">
+    <div class="card" id="templateCard">
+      <h2>🎁 おまかせテンプレート</h2>
+      <p class="force-note">まずはサンプルから始めよう！ 現在の設定を置き換える前に確認します。</p>
+      <div id="templateList" class="template-list"></div>
+    </div>
+
+    <div class="card" id="presetCard">
       <h2>プリセット</h2>
       <div id="presetList"></div>
       <div class="save-row">
@@ -337,6 +893,23 @@
       </div>
       <input type="file" id="importFileInput" accept="application/json" />
     </div>
+    <div class="settings-return-footer"><button type="button" class="settings-return-btn" data-return-play>← ルーレットへ戻る</button></div>
+  </div>
+</div>
+
+<div class="page" id="historyPage" aria-label="抽選履歴">
+  <div class="history-wrap">
+    <h2 class="pop-page-title">抽選履歴</h2>
+    <div class="history-toolbar">
+      <button class="small-btn" type="button" id="historyBackBtn">← ルーレットへ</button>
+      <button class="small-btn" type="button" id="historyClearBtn">履歴を削除</button>
+    </div>
+    <div class="history-search-box">
+      <input id="historySearchInput" type="search" placeholder="日時・リング名・結果を検索" aria-label="履歴を検索" autocomplete="off">
+      <label class="history-filter"><input type="checkbox" id="historyFavOnly"> ★ お気に入りのみ</label>
+    </div>
+    <div id="historyCount" class="history-count" aria-live="polite"></div>
+    <div id="historyList" aria-live="polite"></div>
   </div>
 </div>
 
@@ -455,7 +1028,14 @@
   }
 
   const CX = 300, CY = 330, OUTER_MAX = 270, HUB_R = 70;
-  const PALETTE = ['#F2A93B','#D8432E','#4FA695','#8C6FD1','#3FA0C9','#D9748A'];
+  const THEME_PALETTES = {
+    pop:['#ffcf43','#f35b9e','#58ceb6','#8668e3','#44b6ed','#fc946a'],
+    stylish:['#3dc4d5','#517fd3','#9077d6','#6b9cba','#66c7bc','#507295'],
+    simple:['#91b6ce','#b5c8c1','#d4b6a6','#afbac8','#b1c9d6','#c8c8bf'],
+    dark:['#886be8','#34bcb5','#d65d9e','#637ed4','#9f6de8','#3a8b99']
+  };
+  let currentTheme = 'pop';
+  let PALETTE = THEME_PALETTES.pop;
 
   // ---------- sound effects (synthesized, no external audio files) ----------
   const SoundFX = (function(){
@@ -522,28 +1102,39 @@
   let rings = defaultRings();
   let settings = { mode: 'group', stopOrder: 'simultaneous' };
   let results = [];
-  let presets = []; // session-only: [{name, data}]
+  let presets = []; // persisted on this device: [{name, data}]
   let animId = null;
   let lastFrameTime = null;
   let groupSpinning = false;
+  let groupStopRequested = false; // avoid duplicate scheduled stops on repeated taps
+  // Configuration must not change while a draw is running or decelerating.
+  function isDrawBusy(){ return groupSpinning || rings.some(r => r.state !== 'idle'); }
 
   // ---------- page routing ----------
   function currentPage(){
     const h = location.hash.replace('#/','');
-    return (h === 'settings') ? 'settings' : 'play';
+    return ['settings','history'].includes(h) ? h : 'play';
   }
   function showPage(){
     const page = currentPage();
     document.getElementById('playPage').classList.toggle('active', page==='play');
     document.getElementById('settingsPage').classList.toggle('active', page==='settings');
+    document.getElementById('historyPage').classList.toggle('active', page==='history');
     document.querySelectorAll('.nav-btn').forEach(b=> b.classList.toggle('active', b.dataset.page===page));
     if(page==='play'){ renderWheel(); renderSideControls(); updateHubVisual(); renderResults(); }
-    else { renderRingsList(); renderChips(); syncAddRingBtn(); renderPresetList(); }
+    else if(page==='settings') { renderRingsList(); renderChips(); syncAddRingBtn(); renderPresetList(); }
+    else if(page==='history'){ renderHistory(); }
   }
   document.querySelectorAll('.nav-btn').forEach(b=>{
     b.addEventListener('click', ()=>{ location.hash = '#/' + b.dataset.page; });
   });
   window.addEventListener('hashchange', showPage);
+  document.querySelectorAll('[data-return-play]').forEach(btn=>{
+    btn.addEventListener('click',()=>{
+      location.hash='#/play';
+      document.getElementById('playPage').scrollTop=0;
+    });
+  });
 
   // ---------- helpers ----------
   function shade(hex, percent){
@@ -567,21 +1158,30 @@
   function bandWidth(){ return Math.max(24, (OUTER_MAX - HUB_R) / rings.length); }
   function truncate(s){ return s.length>7 ? s.slice(0,6)+'…' : s; }
   function escapeXml(s){ return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;'); }
-  function escapeAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;'); }
+  function escapeAttr(s){ return String(s).replace(/&/g,'&amp;').replace(/"/g,'&quot;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/'/g,'&#39;'); }
 
   // ---------- wheel rendering ----------
   function renderWheel(){
     const svg = document.getElementById('wheelSvg');
     const bw = bandWidth();
+    const wheelBackdrop = {
+      pop:['#d5f5ff','#53bce8'],
+      stylish:['#243b55','#0d1b2d'],
+      simple:['#ffffff','#e6edf2'],
+      dark:['#252044','#090c18']
+    }[currentTheme] || ['#d5f5ff','#53bce8'];
     let inner = `
       <defs>
         <radialGradient id="glow" cx="50%" cy="42%" r="60%">
-          <stop offset="0%" stop-color="#3A3268"/>
-          <stop offset="100%" stop-color="#1B1834"/>
+          <stop offset="0%" stop-color="${wheelBackdrop[0]}"/>
+          <stop offset="100%" stop-color="${wheelBackdrop[1]}"/>
         </radialGradient>
       </defs>
       <circle cx="${CX}" cy="${CY}" r="${OUTER_MAX+14}" fill="url(#glow)"/>
     `;
+    // The glossy frame is a backplate: drawing it *before* the sectors keeps
+    // the two outermost rings and their labels visible (especially at 5–6 rings).
+    inner += `<image class="pop-wheel-frame" href="./assets/images/roulette/roulette_frame.webp" x="12" y="42" width="576" height="576" preserveAspectRatio="xMidYMid meet" pointer-events="none" />`;
     rings.forEach((ring, i) => {
       const r0 = HUB_R + i*bw, r1 = HUB_R + (i+1)*bw;
       const n = ring.items.length;
@@ -593,13 +1193,18 @@
         const a0 = k*slice, a1 = (k+1)*slice;
         const mid = a0 + slice/2;
         const fill = (k%2===0) ? hue : shade(hue,-0.18);
-        const fontSize = Math.max(9, Math.min(14, bw*0.34));
+        // Keep typical 4–12 item rings legible even when all six are present.
+        // Very dense rings fall back to a smaller font to reduce overlap.
+        const arcSpace = 2 * Math.PI * (r0+r1)/2 / n;
+        const fontSize = Math.max(8, Math.min(14, bw * 0.42, arcSpace / 2.7));
         const midR = (r0+r1)/2;
         let textTransform = `rotate(${mid} ${CX} ${CY}) translate(${CX} ${CY-midR})`;
-        if(mid>90 && mid<270) textTransform += ' rotate(180)';
+        // Always point labels radially outward. A label at the top of the wheel
+        // reads upright regardless of where the segment started or how far it spun.
+        // Do not flip lower-half labels: the ring itself rotates independently.
         segs += `<g class="ring-seg">
           <path d="${donutSlicePath(CX,CY,r0,r1,a0,a1)}" fill="${fill}" stroke="#1B1730" stroke-width="1.5"/>
-          <text transform="${textTransform}" font-size="${fontSize}">${escapeXml(truncate(item.text))}</text>
+          <text transform="${textTransform}" text-anchor="middle" dominant-baseline="central" font-size="${fontSize}">${escapeXml(truncate(item.text))}</text>
         </g>`;
       }
       inner += `<g class="ring" data-ring="${ring.id}" transform="rotate(${ring.angle} ${CX} ${CY})">${segs}</g>`;
@@ -607,8 +1212,10 @@
 
     inner += `
       <polygon class="pointer" points="${CX},64 ${CX-18},28 ${CX+18},28"/>
+      <image class="pop-wheel-pointer-art" href="./assets/images/roulette/roulette_pointer.webp" x="${CX-41}" y="7" width="82" height="84" pointer-events="none"/>
       <g class="hub" id="hubBtn">
         <circle cx="${CX}" cy="${CY}" r="${HUB_R}"/>
+        <image class="pop-hub-art" href="./assets/images/roulette/roulette_center.webp" x="${CX-HUB_R}" y="${CY-HUB_R}" width="${HUB_R*2}" height="${HUB_R*2}" pointer-events="none"/>
         <text x="${CX}" y="${CY}" id="hubText">回す</text>
       </g>
     `;
@@ -624,11 +1231,20 @@
     });
   }
 
+  document.getElementById('spinPopBtn').addEventListener('click', onHubClick);
+
   function updateHubVisual(){
     const hub = document.getElementById('hubBtn');
     const text = document.getElementById('hubText');
     const hint = document.getElementById('stageHint');
     if(!hub) return;
+    const popBtn = document.getElementById('spinPopBtn');
+    if(popBtn){
+      popBtn.hidden = settings.mode === 'independent';
+      popBtn.classList.toggle('is-spinning', groupSpinning);
+      popBtn.setAttribute('aria-label', groupSpinning ? (groupStopRequested ? 'ルーレット停止中' : 'ルーレットをストップ') : 'ルーレットを回す');
+      popBtn.disabled = groupStopRequested;
+    }
     hub.classList.remove('spinning','inert');
     if(settings.mode === 'independent'){
       hub.classList.add('inert');
@@ -636,8 +1252,9 @@
       if(hint) hint.innerHTML = 'ルーレット横の <b>▶ / ■ ボタン</b> で、リングごとに回転・ストップできます。';
     } else if(groupSpinning){
       hub.classList.add('spinning');
-      text.textContent = 'ストップ';
-      if(hint) hint.innerHTML = 'もう一度押すと、設定した順番で各リングが止まります。';
+      if(groupStopRequested) hub.classList.add('inert');
+      text.textContent = groupStopRequested ? '停止中' : 'ストップ';
+      if(hint) hint.textContent = groupStopRequested ? '結果を確定しています…' : 'もう一度押すと、設定した順番で各リングが止まります。';
     } else {
       text.textContent = '回す';
       if(hint) hint.innerHTML = '中央のボタンで <b>全リングを一斉スタート</b>。もう一度押すとストップします。';
@@ -691,14 +1308,63 @@
       eligible = pool;
     }
     const weights = eligible.map(idx => Math.max(0.01, Number(ring.items[idx].weight) || 1));
-    const total = weights.reduce((a,b)=>a+b,0);
+    // Normalize before summing: even very large saved weights must not overflow to Infinity.
+    const maxWeight = Math.max(...weights);
+    const scaledWeights = weights.map(w => w / maxWeight);
+    const total = scaledWeights.reduce((a,b)=>a+b,0);
     let r = Math.random()*total;
     for(let i=0;i<eligible.length;i++){
-      r -= weights[i];
+      r -= scaledWeights[i];
       if(r<=0) return eligible[i];
     }
     return eligible[eligible.length-1];
   }
+
+  // ---------- presentation preferences (does not change draw probabilities) ----------
+  const EFFECTS_KEY = 'gurukuji.effects.v1';
+  const EFFECTS_DEFAULTS = Object.freeze({speed:'normal',stopStyle:'pop',haptics:'off',sparkle:'on'});
+  let effectsPrefs = {...EFFECTS_DEFAULTS};
+  function loadEffectsPrefs(){
+    try{
+      const data=JSON.parse(localStorage.getItem(EFFECTS_KEY)||'null');
+      if(data && typeof data==='object'){
+        if(['slow','normal','fast'].includes(data.speed))effectsPrefs.speed=data.speed;
+        if(['pop','smooth'].includes(data.stopStyle))effectsPrefs.stopStyle=data.stopStyle;
+        if(['on','off'].includes(data.haptics))effectsPrefs.haptics=data.haptics;
+        if(['on','off'].includes(data.sparkle))effectsPrefs.sparkle=data.sparkle;
+      }
+    }catch(e){}
+  }
+  function saveEffectsPrefs(){
+    try{localStorage.setItem(EFFECTS_KEY,JSON.stringify(effectsPrefs));}catch(e){showToast('演出設定を保存できませんでした');}
+  }
+  function refreshEffectsControls(){
+    document.querySelectorAll('#effectsCard [data-effect]').forEach(group=>{
+      const key=group.dataset.effect;
+      const selected=key==='sound'?(SoundFX.isMuted()?'off':'on'):effectsPrefs[key];
+      group.querySelectorAll('button[data-value]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.value===selected)));
+    });
+    document.getElementById('muteBtn').textContent=SoundFX.isMuted()?'🔇':'🔊';
+  }
+  document.getElementById('effectsCard').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-value]');
+    if(!btn)return;
+    const key=btn.parentElement.dataset.effect, value=btn.dataset.value;
+    if(key==='sound'){
+      SoundFX.setMuted(value==='off');
+      storeValue(STORAGE_SOUND_KEY,SoundFX.isMuted());
+      if(value==='on')SoundFX.unlock();
+    }else if(Object.prototype.hasOwnProperty.call(EFFECTS_DEFAULTS,key)){
+      effectsPrefs[key]=value;
+      saveEffectsPrefs();
+    }
+    refreshEffectsControls();
+  });
+  function vibrateWhenAvailable(pattern){
+    if(effectsPrefs.haptics!=='on')return;
+    try{if(typeof navigator.vibrate==='function')navigator.vibrate(pattern);}catch(e){}
+  }
+  loadEffectsPrefs();
 
   // ---------- animation ----------
   function ensureAnimating(){
@@ -718,7 +1384,7 @@
         maybeTick(ring, ringIdx);
       } else if(ring.state === 'stopping'){
         const t = Math.min(1, (now - ring.stopStart)/ring.stopDuration);
-        const eased = 1 - Math.pow(1-t,3);
+        const eased = effectsPrefs.stopStyle==='smooth' ? (t*t*(3-2*t)) : (1 - Math.pow(1-t,3));
         ring.angle = ring.stopFrom + (ring.stopTo-ring.stopFrom)*eased;
         maybeTick(ring, ringIdx);
         if(t>=1){
@@ -735,26 +1401,35 @@
       animId = null;
       if(groupSpinning && rings.every(r=>r.state==='idle')){
         groupSpinning = false;
+        groupStopRequested = false;
         updateHubVisual();
         if(rings.length>1) SoundFX.allDone();
+        if(rings.length>1)vibrateWhenAvailable([20,40,30]);
+        appendHistory(results);
       }
       renderSideControls();
     }
   }
 
+  // Limit synthesized click sounds across all rings on dense wheels.
+  let lastTickSoundAt = -Infinity;
   function maybeTick(ring, ringIdx){
     const slice = 360 / ring.items.length;
     const crossed = Math.floor(ring.angle / slice);
     if(ring._lastCrossed === undefined) ring._lastCrossed = crossed;
     if(crossed !== ring._lastCrossed){
       ring._lastCrossed = crossed;
-      SoundFX.tick(ringIdx);
+      const now = performance.now();
+      if(now - lastTickSoundAt >= 75){
+        lastTickSoundAt = now;
+        SoundFX.tick(ringIdx);
+      }
     }
   }
   function startRingSpin(ring){
     SoundFX.unlock();
     ring.state = 'spinning';
-    ring.spinSpeed = 0.24 + Math.random()*0.14;
+    ring.spinSpeed = (0.24 + Math.random()*0.14) * ({slow:0.65,normal:1,fast:1.45}[effectsPrefs.speed] || 1);
     ring._lastCrossed = Math.floor(ring.angle / (360/ring.items.length));
     ensureAnimating();
   }
@@ -773,7 +1448,7 @@
     ring.stopFrom = ring.angle;
     ring.stopTo = target;
     ring.stopStart = performance.now();
-    ring.stopDuration = 2200 + Math.random()*500;
+    ring.stopDuration = (2200 + Math.random()*500) * ({slow:1.45,normal:1,fast:0.68}[effectsPrefs.speed] || 1);
     ring.resultIndex = idx;
     ensureAnimating();
   }
@@ -784,12 +1459,25 @@
       ring.usedSet.add(ring.resultIndex);
     }
     SoundFX.land(ringIdx);
+    vibrateWhenAvailable(25);
     AdManager.notifyRingStopped();
-    results.push({ ringId: ring.id, label: ring.label, item: ring.items[ring.resultIndex].text });
-    renderResults();
+    const stoppedResult = { ringId: ring.id, label: ring.label, item: ring.items[ring.resultIndex].text };
+    if(settings.mode === 'independent'){
+      // Keep one current result per ring. The full draw history remains separate.
+      const oldIndex = results.findIndex(r => r.ringId === stoppedResult.ringId);
+      if(oldIndex >= 0) results[oldIndex] = stoppedResult;
+      else results.push(stoppedResult);
+      // Show current results in the same outer/inner order as the wheel.
+      results.sort((a,b) => rings.findIndex(r => r.id === a.ringId) - rings.findIndex(r => r.id === b.ringId));
+      appendHistory([stoppedResult]);
+    } else {
+      results.push(stoppedResult);
+    }
+    renderResults(true, stoppedResult.ringId);
   }
 
   function onHubClick(){
+    if(groupStopRequested)return;
     SoundFX.unlock();
     if(settings.mode === 'independent') return;
     if(!groupSpinning){
@@ -797,10 +1485,12 @@
       results = [];
       renderResults();
       groupSpinning = true;
+      groupStopRequested = false;
       rings.forEach(r=> startRingSpin(r));
       updateHubVisual();
     } else {
-      if(rings.every(r=>r.state!=='spinning')) return;
+      if(groupStopRequested || rings.every(r=>r.state!=='spinning')) return;
+      groupStopRequested = true;
       const order = settings.stopOrder;
       let sequence = rings.slice();
       if(order === 'outside-in') sequence = rings.slice().reverse();
@@ -810,8 +1500,192 @@
     }
   }
 
+  // ---------- action buttons / history / sharing ----------
+  const HISTORY_KEY = 'gurukuji.spinHistory.v1';
+  const MAX_RECENT_HISTORY = 100;
+  const MAX_FAVORITE_HISTORY = 100; // favorites are kept separately from ordinary recent results
+  let spinHistory = [];
+  let historySearch = '';
+  let historyFavOnly = false;
+  try {
+    const storedHistory = JSON.parse(localStorage.getItem(HISTORY_KEY) || '[]');
+    if(Array.isArray(storedHistory)) {
+      spinHistory = storedHistory.filter(h => h && Number.isFinite(h.at) && Array.isArray(h.items) &&
+        h.items.length >= 1 && h.items.length <= 6 &&
+        h.items.every(x => x && typeof x.label === 'string' && typeof x.item === 'string'))
+        .map(h => ({...h, favorite: h.favorite === true, id: typeof h.id === 'string' ? h.id : 'legacy-'+Math.random().toString(36).slice(2)}));
+      trimHistory();
+    }
+  } catch(e) { /* localStorageが無効でも抽選自体は続けられる */ }
+  function trimHistory(){
+    // Preserve up to 100 favorited results AND 100 ordinary recent results.
+    // Keep their original chronological order in the combined history.
+    let favorites = 0, recent = 0;
+    spinHistory = spinHistory.filter(h => h.favorite ? ++favorites <= MAX_FAVORITE_HISTORY : ++recent <= MAX_RECENT_HISTORY);
+  }
+  function persistHistory(){
+    try { localStorage.setItem(HISTORY_KEY, JSON.stringify(spinHistory)); return true; }
+    catch(e){ showToast('履歴を端末に保存できませんでした'); return false; }
+  }
+  function appendHistory(items){
+    if(!Array.isArray(items) || !items.length) return;
+    // Do not show an unsaved draw as permanent history after a storage failure.
+    // The current on-screen result is deliberately unaffected.
+    const previousHistory = spinHistory.slice();
+    spinHistory.unshift({id:'spin-'+Date.now()+'-'+Math.random().toString(36).slice(2), at:Date.now(), favorite:false,
+      items:items.map(x => ({label:x.label,item:x.item}))});
+    trimHistory();
+    if(!persistHistory()){
+      spinHistory = previousHistory;
+      showToast('抽選結果は表示されていますが、今回の履歴は保存できませんでした');
+      if(currentPage()==='history') renderHistory();
+      return;
+    }
+    if(currentPage()==='history') renderHistory();
+  }
+  function renderHistory(){
+    const el=document.getElementById('historyList');
+    const q=historySearch.trim().toLocaleLowerCase('ja-JP');
+    const shown=spinHistory.filter(h => (!historyFavOnly || h.favorite) && (!q || (
+      new Date(h.at).toLocaleString('ja-JP')+' '+h.items.map(x=>x.label+' '+x.item).join(' ')).toLocaleLowerCase('ja-JP').includes(q)));
+    document.getElementById('historyCount').textContent=`${shown.length}件表示 / 全${spinHistory.length}件`;
+    if(!shown.length){ el.innerHTML='<p class="history-empty">'+(spinHistory.length?'条件に合う履歴はありません。':'まだ履歴はありません。抽選するとここに結果が残ります。')+'</p>';return; }
+    el.innerHTML=shown.map(h=>`<div class="history-record">
+      <div class="history-record-head"><div class="history-date">${new Date(h.at).toLocaleString('ja-JP')}</div>
+        <div class="history-record-actions">
+          <button type="button" class="history-icon-btn" data-hact="favorite" data-hid="${escapeAttr(h.id)}" aria-label="${h.favorite?'お気に入り解除':'お気に入り登録'}">${h.favorite?'★':'☆'}</button>
+          <button type="button" class="history-icon-btn" data-hact="share" data-hid="${escapeAttr(h.id)}" aria-label="この結果を画像共有">共有</button>
+          <button type="button" class="history-icon-btn delete" data-hact="delete" data-hid="${escapeAttr(h.id)}" aria-label="この履歴を削除">削除</button>
+        </div></div>
+      ${h.items.map(x=>`<div class="history-item"><span>${escapeXml(x.label)}</span><strong>${escapeXml(x.item)}</strong></div>`).join('')}
+    </div>`).join('');
+  }
+  document.getElementById('historySearchInput').addEventListener('input', e=>{historySearch=e.target.value;renderHistory();});
+  document.getElementById('historyFavOnly').addEventListener('change',e=>{historyFavOnly=e.target.checked;renderHistory();});
+  document.getElementById('historyList').addEventListener('click',async e=>{
+    const btn=e.target.closest('button[data-hact]');if(!btn)return;
+    const h=spinHistory.find(x=>x.id===btn.dataset.hid);if(!h)return;
+    if(btn.dataset.hact==='favorite'){
+      const previous = spinHistory.slice();
+      const previousValue = h.favorite;
+      h.favorite = !h.favorite;
+      trimHistory();
+      if(!persistHistory()){
+        h.favorite = previousValue;
+        spinHistory = previous;
+        showToast('保存できなかったため、お気に入りの変更を取り消しました');
+      }
+      renderHistory();
+    }
+    else if(btn.dataset.hact==='delete') showConfirm('この履歴を削除しますか？',()=>{
+      const previous = spinHistory;
+      spinHistory = spinHistory.filter(x=>x.id!==h.id);
+      if(!persistHistory()){
+        spinHistory = previous;
+        showToast('保存できなかったため、削除を取り消しました');
+      }
+      renderHistory();
+    });
+    else if(btn.dataset.hact==='share') await shareResultImage(h.items);
+  });
+  document.getElementById('popPresetBtn').addEventListener('click',()=>{
+    location.hash='#/settings';
+    setTimeout(()=>document.getElementById('presetCard').scrollIntoView({behavior:'smooth',block:'start'}),40);
+  });
+  document.getElementById('popHistoryBtn').addEventListener('click',()=>{location.hash='#/history';});
+  document.getElementById('historyBackBtn').addEventListener('click',()=>{location.hash='#/play';});
+  document.getElementById('historyClearBtn').addEventListener('click',()=>{
+    if(!spinHistory.length)return;
+    showConfirm('保存した抽選履歴をすべて削除しますか？',()=>{
+      const previous = spinHistory;
+      spinHistory = [];
+      if(!persistHistory()){
+        spinHistory = previous;
+        showToast('保存できなかったため、全削除を取り消しました');
+      } else {
+        showToast('履歴を削除しました');
+      }
+      renderHistory();
+    });
+  });
+  document.getElementById('helpBtn').addEventListener('click',()=>{
+    showToast('「まわす」で開始・停止。設定で項目や回転方法を変更できます。');
+  });
+  // Canvas-based image sharing. Never load remote assets or depend on online services.
+  function wrapCanvasText(ctx,text,maxWidth,maxLines=2){
+    // Measure actual glyph widths. Never silently truncate long results without an ellipsis.
+    const chars=[...String(text)];
+    const lines=[''];
+    for(let i=0;i<chars.length;i++){
+      const ch=chars[i], last=lines.length-1;
+      if(ctx.measureText(lines[last]+ch).width<=maxWidth || !lines[last]){
+        lines[last]+=ch;continue;
+      }
+      if(lines.length<maxLines){lines.push(ch);continue;}
+      const rest=chars.slice(i).join('');
+      let cut=lines[last];
+      while(cut && ctx.measureText(cut+'…').width>maxWidth)cut=[...cut].slice(0,-1).join('');
+      lines[last]=cut+'…';
+      return lines;
+    }
+    return lines;
+  }
+  function fitCanvasText(ctx,text,maxWidth){
+    // Single line labels get smaller before truncation; result labels can use two lines.
+    let fontSize=28;
+    while(fontSize>20){
+      ctx.font=`bold ${fontSize}px sans-serif`;
+      if(ctx.measureText(String(text)).width<=maxWidth)break;
+      fontSize-=2;
+    }
+    return wrapCanvasText(ctx,text,maxWidth,1)[0];
+  }
+  function buildResultCanvas(items){
+    const canvas=document.createElement('canvas');canvas.width=1080;canvas.height=1350;
+    const ctx=canvas.getContext('2d');if(!ctx)throw new Error('canvas unsupported');
+    if(!ctx.roundRect){ctx.roundRect=function(x,y,w,h,r){this.rect(x,y,w,h);return this;};}
+    const gradient=ctx.createLinearGradient(0,0,0,1350);gradient.addColorStop(0,'#6edaff');gradient.addColorStop(1,'#e8f9ff');
+    ctx.fillStyle=gradient;ctx.fillRect(0,0,1080,1350);
+    ctx.fillStyle='#ffffff';ctx.beginPath();ctx.roundRect(56,95,968,1135,48);ctx.fill();
+    ctx.strokeStyle='#32aee7';ctx.lineWidth=12;ctx.stroke();
+    ctx.fillStyle='#1274c4';ctx.textAlign='center';ctx.font='bold 76px sans-serif';ctx.fillText('ぐるくじ',540,225);
+    ctx.font='bold 42px sans-serif';ctx.fillStyle='#ec5b9f';ctx.fillText('抽選結果',540,310);
+    const total=items.length;const usable=760;const rowHeight=Math.min(150,Math.floor(usable/Math.max(1,total)));
+    items.slice(0,6).forEach((r,i)=>{
+      const y=370+i*rowHeight;
+      ctx.fillStyle=i%2?'#e9f7ff':'#f5faff';ctx.beginPath();ctx.roundRect(110,y,860,rowHeight-12,22);ctx.fill();
+      ctx.fillStyle='#2771ad';ctx.font='bold 28px sans-serif';ctx.textAlign='left';
+      const labelText=fitCanvasText(ctx,r.label,730);ctx.fillText(labelText||'リング',144,y+39);
+      ctx.font='bold 42px sans-serif';ctx.fillStyle='#182d60';
+      const canUseSecondLine=rowHeight>118;
+      const valueLines=wrapCanvasText(ctx,r.item,750,canUseSecondLine?2:1);
+      ctx.fillText(valueLines[0]||'',144,y+88);
+      if(valueLines.length>1 && canUseSecondLine){ctx.font='bold 28px sans-serif';ctx.fillText(valueLines[1],144,y+123);}
+    });
+    ctx.textAlign='center';ctx.font='26px sans-serif';ctx.fillStyle='#377ea4';ctx.fillText('多重ルーレットで楽しく決めよう！',540,1192);
+    return canvas;
+  }
+  async function shareResultImage(items){
+    if(!items || !items.length){showToast('先にルーレットを回してください');return;}
+    try {
+      const canvas=buildResultCanvas(items);
+      const blob=await new Promise((resolve,reject)=>canvas.toBlob(b=>b?resolve(b):reject(new Error('png')), 'image/png'));
+      const filename='gurukuji-result-'+new Date().toISOString().slice(0,10)+'.png';
+      const file=new File([blob],filename,{type:'image/png'});
+      if(navigator.canShare && navigator.share && navigator.canShare({files:[file]})){
+        try{await navigator.share({files:[file],title:'ぐるくじ 抽選結果'});return;}
+        catch(e){if(e.name==='AbortError')return;}
+      }
+      // Fallback for desktop browsers / platforms without file sharing.
+      const url=URL.createObjectURL(blob);const link=document.createElement('a');
+      link.href=url;link.download=filename;document.body.appendChild(link);link.click();link.remove();
+      setTimeout(()=>URL.revokeObjectURL(url),30000);showToast('結果画像を保存しました');
+    } catch(e){showToast('画像の作成に失敗しました');}
+  }
+  document.getElementById('popShareBtn').addEventListener('click',()=>shareResultImage(results));
+
   // ---------- results ----------
-  function renderResults(){
+  function renderResults(celebrate = false, celebratedRingId = null){
     const list = document.getElementById('resultsList');
     if(!list) return;
     if(results.length===0){
@@ -826,6 +1700,24 @@
         </div>
       </div>
     `).join('');
+    // Celebrate only a newly completed stop, not page navigation or a settings redraw.
+    if(celebrate && effectsPrefs.sparkle==='on' &&
+      !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)){
+      const selectedIndex = celebratedRingId === null ? results.length - 1 : results.findIndex(r => r.ringId === celebratedRingId);
+      const card=list.querySelectorAll('.omikuji')[selectedIndex];
+      if(card){
+        card.classList.add('result-sparkle');
+        for(let i=0;i<4;i++){
+          const star=document.createElement('span');
+          star.className='result-glint';
+          star.setAttribute('aria-hidden','true');
+          star.textContent=i%2===0?'✦':'✧';
+          card.appendChild(star);
+        }
+        // Remove temporary decorations after the effect so cards stay lightweight.
+        setTimeout(()=>card.querySelectorAll('.result-glint').forEach(star=>star.remove()),1900);
+      }
+    }
   }
   document.addEventListener('click', (e)=>{
     if(e.target.id === 'clearResultsBtn'){ results = []; renderResults(); }
@@ -847,7 +1739,7 @@
       `).join('');
       const excludeOpts = [['off','オフ'],['no-repeat','連続なし'],['until-cycle','一巡除外']];
       const excludeChips = excludeOpts.map(([val,lab])=>`<div class="chip ${ring.excludeMode===val?'active':''}" data-action="set-exclude" data-ring="${ring.id}" data-val="${val}">${lab}</div>`).join('');
-      const forceOptions = `<option value="">なし</option>` + ring.items.map((item,k)=>`<option value="${k}" ${ring.forceIndex===k?'selected':''}>${escapeAttr(item.text || `(空欄${k+1})`)}</option>`).join('');
+      const forceOptions = `<option value="">なし</option>` + ring.items.map((item,k)=>`<option value="${k}" ${ring.forceIndex===k?'selected':''}>${escapeXml(item.text || `(空欄${k+1})`)}</option>`).join('');
       return `
         <div class="ring-row">
           <div class="ring-row-head">
@@ -880,7 +1772,11 @@
     const ringId = btn.dataset.ring;
     const ring = rings.find(r=>r.id===ringId);
     if(!ring) return;
-    if(action==='add-item'){ ring.items.push({text:'新しい項目', weight:1}); renderRingsList(); }
+    if(isDrawBusy()){ showToast('回転中はリング設定を変更できません'); return; }
+    if(action==='add-item'){
+      if(ring.items.length>=200){showToast('項目は1リング最大200件です');return;}
+      ring.items.push({text:'新しい項目', weight:1}); renderRingsList();
+    }
     else if(action==='remove-item'){
       const idx=+btn.dataset.idx;
       if(ring.items.length>2){
@@ -904,8 +1800,9 @@
     if(!el) return;
     const ring = rings.find(r=>r.id===el.dataset.ring);
     if(!ring) return;
+    if(isDrawBusy()){ showToast('回転中は編集できません'); renderRingsList(); return; }
     if(el.dataset.action==='edit-label'){ ring.label = el.value; }
-    else if(el.dataset.action==='edit-item-text'){ ring.items[+el.dataset.idx].text = el.value || '無題'; }
+    else if(el.dataset.action==='edit-item-text'){ ring.items[+el.dataset.idx].text = el.value; }
     else if(el.dataset.action==='edit-item-weight'){ ring.items[+el.dataset.idx].weight = Math.max(0.1, Number(el.value)||1); }
   });
   document.getElementById('ringsList').addEventListener('change', (e)=>{
@@ -913,15 +1810,18 @@
     if(!el) return;
     const ring = rings.find(r=>r.id===el.dataset.ring);
     if(!ring) return;
+    if(isDrawBusy()){ showToast('回転中は変更できません'); renderRingsList(); return; }
     if(el.dataset.action==='set-force'){ ring.forceIndex = el.value==='' ? null : +el.value; renderRingsList(); }
   });
   document.getElementById('addRingBtn').addEventListener('click', ()=>{
+    if(isDrawBusy()){ showToast('回転中はリングを追加できません'); return; }
     if(rings.length>=6){ showToast('リングは最大6重までにしてください。'); return; }
     rings.push({ id: uid(), label: `リング${rings.length+1}`, items: mkItems(['項目A','項目B','項目C']), angle:0, state:'idle', excludeMode:'off', forceIndex:null });
     renderRingsList(); syncAddRingBtn();
   });
   function syncAddRingBtn(){ document.getElementById('addRingBtn').disabled = rings.length>=6; }
   document.getElementById('resetAllBtn').addEventListener('click', ()=>{
+    if(isDrawBusy()){ showToast('回転中は設定をクリアできません'); return; }
     showConfirm('リングの数・項目数はそのままに、すべてのリング名と項目名を空欄に戻します。重み・除外設定・強制当選もリセットされます。よろしいですか？', ()=>{
       rings.forEach(ring=>{
         ring.label = '';
@@ -934,10 +1834,31 @@
         ring.state = 'idle';
       });
       results = [];
+      renderResults();
       renderRingsList();
       showToast('クリアしました。');
+      scheduleSave();
     });
   });
+
+  // Any change to a ring invalidates the "current result" snapshot, but not its history.
+  // Register after the editor's handlers so we only invalidate after a user action.
+  function invalidateCurrentResults(){
+    if(!results.length || isDrawBusy()) return;
+    results=[];
+    renderResults();
+  }
+  const ringEditor=document.getElementById('ringsList');
+  ringEditor.addEventListener('input',e=>{
+    if(e.target.closest('[data-action="edit-label"], [data-action="edit-item-text"], [data-action="edit-item-weight"]')) invalidateCurrentResults();
+  });
+  ringEditor.addEventListener('change',e=>{
+    if(e.target.closest('[data-action="set-force"]')) invalidateCurrentResults();
+  });
+  ringEditor.addEventListener('click',e=>{
+    if(e.target.closest('[data-action="add-item"], [data-action="remove-item"], [data-action="remove-ring"], [data-action="move-in"], [data-action="move-out"], [data-action="set-exclude"]')) invalidateCurrentResults();
+  });
+  document.getElementById('addRingBtn').addEventListener('click',invalidateCurrentResults);
 
   // ---------- settings page: chips ----------
   function renderChips(){
@@ -951,12 +1872,19 @@
     const chip = e.target.closest('.chip');
     if(!chip) return;
     if(groupSpinning || rings.some(r=>r.state!=='idle')){ showToast('回転中は変更できません。'); return; }
-    settings.mode = chip.dataset.mode;
+    if(settings.mode !== chip.dataset.mode){
+      settings.mode = chip.dataset.mode;
+      // A different spin mode starts a new visible result session.
+      // Existing results remain available in the persistent history.
+      results = [];
+      renderResults();
+    }
     renderChips();
   });
   document.getElementById('orderChips').addEventListener('click', (e)=>{
     const chip = e.target.closest('.chip');
     if(!chip || settings.mode==='independent') return;
+    if(isDrawBusy()){showToast('回転中は停止順を変更できません');return;}
     settings.stopOrder = chip.dataset.order;
     renderChips();
   });
@@ -974,11 +1902,12 @@
     };
   }
   function applyConfig(cfg){
-    if(!cfg || !Array.isArray(cfg.rings) || cfg.rings.length===0) throw new Error('invalid config');
+    if(isDrawBusy()) throw new Error('cannot change configuration during a draw');
+    if(!validConfig(cfg)) throw new Error('invalid config');
     rings = cfg.rings.map(r=>({
       id: uid(),
-      label: r.label || 'リング',
-      items: (r.items||[]).map(it=>({ text: it.text || '項目', weight: Number(it.weight)||1 })),
+      label: r.label,
+      items: r.items.map(it=>({ text: it.text, weight: Number(it.weight) })),
       angle: 0, state: 'idle',
       excludeMode: r.excludeMode || 'off',
       forceIndex: (r.forceIndex===undefined?null:r.forceIndex)
@@ -988,12 +1917,13 @@
       settings.stopOrder = ['simultaneous','inside-out','outside-in'].includes(cfg.settings.stopOrder) ? cfg.settings.stopOrder : 'simultaneous';
     }
     results = [];
+    renderResults();
     renderRingsList(); renderChips(); syncAddRingBtn();
   }
 
   function renderPresetList(){
     const wrap = document.getElementById('presetList');
-    if(presets.length===0){ wrap.innerHTML = `<p class="empty-note">保存されたプリセットはまだありません（このセッション中のみ保持されます）。</p>`; return; }
+    if(presets.length===0){ wrap.innerHTML = `<p class="empty-note">保存されたプリセットはまだありません。</p>`; return; }
     wrap.innerHTML = presets.map((p,i)=>`
       <div class="preset-row">
         <span class="pname">${escapeXml(p.name)}</span>
@@ -1007,15 +1937,39 @@
     if(!btn) return;
     const idx = +btn.dataset.idx;
     if(btn.dataset.action==='load-preset'){
-      if(presets[idx]) applyConfig(JSON.parse(JSON.stringify(presets[idx].data)));
+      if(isDrawBusy()){ showToast('回転中はプリセットを読み込めません'); return; }
+      if(presets[idx]){
+        try{ applyConfig(JSON.parse(JSON.stringify(presets[idx].data))); scheduleSave(); }
+        catch(err){ showToast('プリセットを読み込めませんでした'); }
+      }
     } else if(btn.dataset.action==='delete-preset'){
-      presets.splice(idx,1); renderPresetList();
+      if(!presets[idx])return;
+      showConfirm('プリセット「'+presets[idx].name+'」を削除しますか？',()=>{
+        const removed = presets.splice(idx,1)[0];
+        if(!savePresets()){
+          presets.splice(idx,0,removed);
+          showToast('保存できなかったため、削除を取り消しました');
+        }
+        renderPresetList();
+      });
     }
   });
   document.getElementById('savePresetBtn').addEventListener('click', ()=>{
+    if(isDrawBusy()){ showToast('回転中はプリセットを保存できません'); return; }
+    // The local preset store has a 100-item limit. Reject new entries rather
+    // than silently discarding them on the next app launch.
+    if(presets.length >= MAX_PRESET_COUNT){
+      showToast('プリセットは最大100件です。不要なものを削除してください');
+      return;
+    }
     const input = document.getElementById('presetNameInput');
     const name = input.value.trim() || `プリセット${presets.length+1}`;
     presets.push({ name, data: serializeConfig() });
+    if(!savePresets()){
+      presets.pop();
+      showToast('端末に保存できなかったため、追加を取り消しました');
+      return;
+    }
     input.value = '';
     renderPresetList();
   });
@@ -1042,6 +1996,7 @@
       try{
         const cfg = JSON.parse(reader.result);
         applyConfig(cfg);
+        saveWorking(); // FileReader callback runs after the input/change event; save explicitly.
       }catch(err){
         showToast('読み込みに失敗しました。ファイル形式を確認してください。');
       }
@@ -1050,7 +2005,130 @@
     reader.readAsText(file);
   });
 
+  // ---------- built-in starter templates: no new data format ----------
+  const STARTER_TEMPLATES = [
+    {name:'今日のごはん',description:'ジャンル × 予算 × 誰と',rings:[
+      ['ジャンル',['和食','洋食','中華','カフェ']],['予算',['〜1000円','〜2000円','〜3000円','奢り']],['誰と',['自分','友達','家族','同僚']]]},
+    {name:'おでかけ決め',description:'場所 × 過ごし方',rings:[
+      ['場所',['公園','映画館','ショッピング','水族館']],['過ごし方',['のんびり','アクティブ','新しいこと','写真を撮る']]]},
+    {name:'順番決め',description:'順番をランダムに決める',rings:[
+      ['順番',['1番','2番','3番','4番']]]},
+    {name:'週末プラン',description:'時間帯 × 何をする？',rings:[
+      ['時間帯',['朝','昼','夕方','夜']],['やること',['読書','散歩','ゲーム','映画']]]}
+  ];
+  const templateList=document.getElementById('templateList');
+  templateList.innerHTML=STARTER_TEMPLATES.map((t,i)=>`<div class="template-row">
+    <div><strong>${escapeXml(t.name)}</strong><small>${escapeXml(t.description)}</small></div>
+    <button class="small-btn" data-template="${i}" type="button">使う</button></div>`).join('');
+  templateList.addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-template]');if(!btn)return;
+    const t=STARTER_TEMPLATES[Number(btn.dataset.template)];if(!t)return;
+    if(groupSpinning || rings.some(r=>r.state!=='idle')){showToast('回転中は変更できません');return;}
+    showConfirm('現在のリング設定を「'+t.name+'」に置き換えますか？（保存済みプリセットは残ります）',()=>{
+      const cfg={rings:t.rings.map(([label,items])=>({label,items:items.map(text=>({text,weight:1})),excludeMode:'off',forceIndex:null})),
+        settings:{mode:'group',stopOrder:'simultaneous'}};
+      applyConfig(cfg);saveWorking();showToast('テンプレートを読み込みました');
+      location.hash='#/play';
+    });
+  });
+
+  // ---------- local persistence (schema v1; device-only, no cloud sync) ----------
+  // Keep the current working configuration separate from named presets.
+  // Never persist animation state or overwrite a valid backup with malformed data.
+  const STORAGE_CONFIG_KEY = 'gurukuji.workingConfig.v1';
+  const STORAGE_PRESETS_KEY = 'gurukuji.presets.v1';
+  const MAX_PRESET_COUNT = 100;
+  const STORAGE_SOUND_KEY = 'gurukuji.soundMuted.v1';
+  let persistTimer = null;
+  let warnedStorage = false;
+  function storeValue(key, value){
+    try { localStorage.setItem(key, JSON.stringify(value)); return true; }
+    catch(e){
+      if(!warnedStorage){ warnedStorage = true; showToast('端末に保存できませんでした。空き容量や設定をご確認ください。'); }
+      return false;
+    }
+  }
+  function readStored(key){
+    try {
+      const raw = localStorage.getItem(key);
+      return raw === null ? null : JSON.parse(raw);
+    } catch(e){ return null; }
+  }
+  function validConfig(data){
+    if(!data || !Array.isArray(data.rings) || data.rings.length < 1 || data.rings.length > 6) return false;
+    return data.rings.every(r => r && typeof r.label === 'string' &&
+      Array.isArray(r.items) && r.items.length >= 2 && r.items.length <= 200 &&
+      r.items.every(it => it && typeof it.text === 'string' &&
+        Number.isFinite(Number(it.weight)) && Number(it.weight) > 0) &&
+      (r.forceIndex == null || (Number.isInteger(r.forceIndex) && r.forceIndex >= 0 && r.forceIndex < r.items.length)) &&
+      ['off','no-repeat','until-cycle'].includes(r.excludeMode || 'off'));
+  }
+  function saveWorking(){
+    if(persistTimer !== null){ clearTimeout(persistTimer); persistTimer = null; }
+    storeValue(STORAGE_CONFIG_KEY, serializeConfig());
+    storeValue(STORAGE_SOUND_KEY, SoundFX.isMuted());
+  }
+  function scheduleSave(){
+    if(persistTimer !== null) clearTimeout(persistTimer);
+    persistTimer = setTimeout(saveWorking, 350);
+  }
+  function savePresets(){ return storeValue(STORAGE_PRESETS_KEY, presets); }
+  function restoreSaved(){
+    const saved = readStored(STORAGE_CONFIG_KEY);
+    if(validConfig(saved)){
+      try { applyConfig(saved); } catch(e) { /* keep fresh defaults */ }
+    }
+    const savedPresets = readStored(STORAGE_PRESETS_KEY);
+    if(Array.isArray(savedPresets)){
+      // Keep all valid legacy entries even if an older version saved >100.
+      // New additions are limited, but opening the app must never discard
+      // previously saved presets without a user action.
+      presets = savedPresets.filter(p => p && typeof p.name === 'string' && validConfig(p.data));
+    }
+    if(readStored(STORAGE_SOUND_KEY) === true){
+      SoundFX.setMuted(true);
+      document.getElementById('muteBtn').textContent = '🔇';
+    }
+  }
+  // Event handlers above mutate in place. Defer the snapshot until after those handlers
+  // complete, and debounce typing; do not save on every animation frame.
+  document.getElementById('settingsPage').addEventListener('input', scheduleSave);
+  document.getElementById('settingsPage').addEventListener('change', scheduleSave);
+  document.getElementById('settingsPage').addEventListener('click', scheduleSave);
+  document.getElementById('muteBtn').addEventListener('click', ()=>{scheduleSave();refreshEffectsControls();});
+  window.addEventListener('pagehide', saveWorking);
+  document.addEventListener('visibilitychange', () => {
+    if(document.visibilityState === 'hidden') saveWorking();
+  });
+
   // ---------- init ----------
+  restoreSaved();
+  refreshEffectsControls();
+
+  // Visual theme is stored independently of all roulette and preset data.
+  const THEME_STORAGE_KEY = 'gurukuji.visualTheme.v1';
+  const THEME_LABELS = {pop:'POP',stylish:'スタイリッシュ',simple:'シンプル',dark:'ダーク'};
+  function setVisualTheme(theme, persist=true){
+    if(!Object.prototype.hasOwnProperty.call(THEME_PALETTES, theme)) theme='pop';
+    currentTheme = theme;
+    PALETTE = THEME_PALETTES[theme];
+    document.body.dataset.theme = theme;
+    document.documentElement.style.backgroundColor = ({pop:'#58c8ff',stylish:'#111f34',simple:'#f5f7f9',dark:'#080b14'})[theme];
+    const meta = document.querySelector('meta[name="theme-color"]');
+    if(meta)meta.content = ({pop:'#58c8ff',stylish:'#111f34',simple:'#f5f7f9',dark:'#080b14'})[theme];
+    document.querySelectorAll('[data-pick]').forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.pick===theme)));
+    document.getElementById('themeStatus').textContent='現在のテーマ：'+THEME_LABELS[theme];
+    if(persist){try{localStorage.setItem(THEME_STORAGE_KEY,theme)}catch(e){showToast('テーマを保存できませんでした');}}
+    renderWheel();renderSideControls();updateHubVisual();renderResults();
+    if(location.hash==='#/settings'){renderRingsList();}
+  }
+  document.getElementById('themePicker').addEventListener('click',e=>{
+    const btn=e.target.closest('button[data-pick]');
+    if(!btn)return;
+    if(groupSpinning || rings.some(r=>r.state!=='idle')){showToast('回転中はテーマを変更できません');return;}
+    setVisualTheme(btn.dataset.pick);
+  });
+  try{setVisualTheme(localStorage.getItem(THEME_STORAGE_KEY)||'pop',false)}catch(e){setVisualTheme('pop',false)}
   if(!location.hash) location.hash = '#/play';
   showPage();
 })();

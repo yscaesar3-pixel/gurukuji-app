@@ -6,3 +6,8 @@ ios/App/Pods/
 ios/App/build/
 *.jks
 *.keystore
+*.pem
+android/.idea/
+android/.kotlin/
+android/build/
+*.p12

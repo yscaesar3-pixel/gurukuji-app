@@ -4,20 +4,17 @@ workflows:
     max_build_duration: 60
     instance_type: mac_mini_m2
     integrations:
-      # Codemagic上の「Team integrations」→「Apple Developer Portal」で
-      # App Store Connect API Keyを登録し、ここにその名前を指定してください。
-      # (oddiroと同じAPIキーを使い回して問題ありません。その場合は
-      #  oddiro側で登録した名前をそのまま指定してください)
       app_store_connect: oddiro_asc_key
     environment:
+      ios_signing:
+        distribution_type: app_store
+        bundle_identifier: com.yutaXXX.gurukuji
       groups:
         - ios_signing
       vars:
         XCODE_WORKSPACE: "ios/App/App.xcodeproj"
         XCODE_SCHEME: "App"
         BUNDLE_ID: "com.yutaXXX.gurukuji"
-        # ↓ App Store Connectでこのアプリを新規作成した後に発行される
-        #   Apple ID(数字のみ)に書き換えてください。oddiroの"6795825671"に相当する値です。
         APP_STORE_APPLE_ID: "6796645557"
       node: 22
       xcode: latest
@@ -32,19 +29,12 @@ workflows:
     scripts:
       - name: Install npm dependencies
         script: |
-          npm install
+          npm ci
       - name: Sync Capacitor iOS project
         script: |
           npx cap sync ios
-      - name: Fetch signing files (create certificate/profile if they don't exist yet)
+      - name: Apply existing iOS signing files
         script: |
-          app-store-connect fetch-signing-files "$BUNDLE_ID" \
-            --type IOS_APP_STORE \
-            --create
-      - name: Set up keychain and apply signing files to the Xcode project
-        script: |
-          keychain initialize
-          keychain add-certificates
           xcode-project use-profiles
       - name: Set build number (directly edit the Xcode project file - more reliable than agvtool)
         script: |
@@ -64,6 +54,4 @@ workflows:
       app_store_connect:
         auth: integration
         submit_to_testflight: true
-        # 本番審査に自動提出したい場合は下記を true にする（初回は false のまま
-        # 手動でApp Store Connect側から審査提出することを推奨）
         submit_to_app_store: false
