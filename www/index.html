@@ -903,6 +903,10 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
         <button type="button" data-value="on">ON</button><button type="button" data-value="off">OFF</button>
       </div>
       <p class="effects-help">振動はiOSアプリ版で使用できます。Safariなど一部ブラウザでは振動しません。</p>
+      <div style="margin:10px 0 14px;display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+        <button type="button" id="hapticsTestBtn" style="padding:10px 15px;border-radius:12px;background:#167bd1;color:white;font-weight:700;border:2px solid white;box-shadow:0 2px 7px #0002">📳 振動テスト</button>
+        <span id="hapticsTestStatus" role="status" aria-live="polite" style="font-size:12px;line-height:1.4;flex:1;min-width:160px">実機で「振動テスト」を押して確認できます。</span>
+      </div>
       <p class="effects-setting-label">結果のキラキラ演出</p>
       <div class="effects-options" data-effect="sparkle" role="group" aria-label="結果演出">
         <button type="button" data-value="on">ON</button><button type="button" data-value="off">OFF</button>
@@ -1428,18 +1432,46 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
     }
     refreshEffectsControls();
   });
+  // Haptics diagnostics: report plugin failures instead of silently falling back on iOS.
+  function getNativeHaptics(){
+    return window.Capacitor?.Plugins?.Haptics || null;
+  }
+  async function triggerNativeHaptics(style='Medium'){
+    const haptics = getNativeHaptics();
+    if(!isNativeApp()) throw new Error('ネイティブアプリとして認識されません（Safari等では振動不可）。');
+    if(!haptics || typeof haptics.impact !== 'function'){
+      throw new Error('Hapticsプラグインが見つかりません。iOSビルド時の登録を確認してください。');
+    }
+    await haptics.impact({style});
+  }
   function vibrateWhenAvailable(pattern){
     if(effectsPrefs.haptics!=='on')return;
-    const Haptics = window.Capacitor?.Plugins?.Haptics;
-    if(isNativeApp() && Haptics){
-      // Short, pleasant taps; a second stronger tap for a completed group draw.
-      const strong = Array.isArray(pattern);
-      Promise.resolve(Haptics.impact({style:strong?'Medium':'Light'}))
-        .catch(e=>console.warn('[Haptics] impact failed:',e));
+    if(isNativeApp()){
+      triggerNativeHaptics(Array.isArray(pattern)?'Heavy':'Medium')
+        .catch(e=>{
+          console.warn('[Haptics] native impact failed:',e);
+          // Avoid repeated alerts during animations; test button gives detailed errors.
+        });
       return;
     }
     try{ if(typeof navigator.vibrate==='function')navigator.vibrate(pattern); }catch(e){}
   }
+  const hapticsTestBtn=document.getElementById('hapticsTestBtn');
+  const hapticsTestStatus=document.getElementById('hapticsTestStatus');
+  hapticsTestBtn.addEventListener('click', async ()=>{
+    const oldDisabled=hapticsTestBtn.disabled;
+    hapticsTestBtn.disabled=true;
+    hapticsTestStatus.textContent='ネイティブ振動を確認中…';
+    try{
+      // Manual test deliberately works even when regular vibration is OFF.
+      await triggerNativeHaptics('Heavy');
+      hapticsTestStatus.textContent='呼び出し成功。振動を感じなければiPhoneの触覚設定・端末側を確認してください。';
+    }catch(e){
+      const msg=e?.message||String(e);
+      hapticsTestStatus.textContent='振動テスト失敗：'+msg;
+      console.warn('[Haptics] manual test failed:',e);
+    }finally{hapticsTestBtn.disabled=oldDisabled;}
+  });
   loadEffectsPrefs();
 
   // ---------- animation ----------
