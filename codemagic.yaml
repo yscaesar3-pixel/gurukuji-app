@@ -30,6 +30,9 @@ workflows:
       - name: Install npm dependencies
         script: |
           npm ci
+          # Haptics plugin is pinned here until npm lockfile can be regenerated on Windows.
+          # --no-save and --package-lock=false preserve the existing checked-in lockfile.
+          npm install --no-save --package-lock=false @capacitor/haptics@8.0.2
       - name: Sync Capacitor iOS project
         script: |
           npx cap sync ios

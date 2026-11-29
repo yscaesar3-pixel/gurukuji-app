@@ -763,6 +763,63 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
   .theme-tile,.pop-action-btn,.pop-spin-btn,.pop-header-icon{transition:none!important}
 }
 
+
+/* Phase 20: iPhone compact stage, accessible result overlay, distinct non-POP themes */
+#resultsBackdrop{display:none;position:fixed;inset:0;background:rgba(10,20,40,.48);z-index:65;backdrop-filter:blur(3px)}
+#resultsBackdrop.is-open{display:block}
+#resultPeekBtn{display:none;align-self:center;min-height:35px;padding:6px 19px;border-radius:999px;border:2px solid #fff;background:#137ece;color:#fff;font-weight:800;cursor:pointer;box-shadow:0 3px 7px #075c9466}
+#resultPeekBtn.has-results{display:block}
+#playPage .results-strip{display:none}
+#playPage .results-strip.is-open{display:block;position:fixed;z-index:66;left:max(12px,var(--safe-l));right:max(12px,var(--safe-r));bottom:calc(66px + var(--safe-b));margin:auto;max-width:540px;max-height:min(70dvh,560px);overflow-y:auto;overscroll-behavior:contain;box-shadow:0 16px 50px #0b284c77}
+#resultCloseBtn{min-height:36px;min-width:64px;border:0;border-radius:10px;background:#e3f5ff;color:#14568d;font-weight:900;cursor:pointer}
+.result-heading-actions{display:flex;align-items:center;gap:8px}
+.result-fanfare{position:absolute;inset:0;z-index:68;overflow:hidden;pointer-events:none}
+.result-fanfare .starburst{position:absolute;left:var(--x);top:var(--y);font-size:var(--fs);color:var(--col);font-weight:900;text-shadow:0 0 5px white,0 0 13px #ffe366;animation:starburst-fly 1700ms cubic-bezier(.17,.67,.24,1) forwards;animation-delay:var(--delay)}
+@keyframes starburst-fly{0%{opacity:0;transform:translate(0,18px) scale(.18) rotate(-30deg)}25%{opacity:1}65%{opacity:1;transform:translate(var(--dx),var(--dy)) scale(1.5) rotate(30deg)}100%{opacity:0;transform:translate(var(--dx),var(--dy)) scale(.65) rotate(75deg)}}
+@media(prefers-reduced-motion:reduce){.result-fanfare .starburst{animation:none;display:none}}
+@media(max-width:640px){
+  html,body{height:100%;height:100dvh;min-height:0;overscroll-behavior:none}
+  body{overflow:hidden}
+  #playPage.active{min-height:0;overflow:hidden;padding-top:2px;padding-bottom:4px}
+  #playPage .play-wrap{flex:1;min-height:0;height:100%;gap:2px;justify-content:space-between}
+  #playPage .festival-heading{display:none}
+  #playPage .footnote{display:none}
+  #playPage .wheel-row{flex:1 1 auto;min-height:0;gap:3px;justify-content:center}
+  #playPage .wheel-col{flex:0 1 auto;height:100%;width:auto;max-width:100%;aspect-ratio:600/660;min-height:0;min-width:0}
+  #playPage #wheelSvg{height:100%;width:100%;display:block}
+  #playPage .pop-spin-btn{flex:none;width:min(50vw,205px)}
+  #playPage .pop-actions{flex:none;margin:0 auto;max-width:435px}
+  #playPage .hint{font-size:10px;line-height:1.15;margin:0}
+  #playPage .side-controls{flex:none;max-height:118px;overflow-y:auto;gap:3px}
+  body[data-play-mode="independent"] #playPage .wheel-col{height:calc(100% - 103px)}
+  body[data-play-mode="independent"] #playPage .wheel-row{justify-content:flex-start}
+  #playPage .ring-btn{min-height:34px;padding:3px 7px}
+  #playPage .ring-btn .rb-status{font-size:9px}
+  #resultPeekBtn{font-size:12px;min-height:30px;padding:3px 13px}
+  #playPage .results-strip.is-open{bottom:calc(62px + var(--safe-b))}
+}
+@media(max-width:640px) and (max-height:640px){#playPage.active{overflow-y:auto}#playPage .wheel-row{flex:0 0 auto}#playPage .wheel-col{height:auto;width:min(78vw,330px)}}
+/* Stylish = restrained electric-blue/cyan tube lighting and architectural surfaces */
+body[data-theme="stylish"]{--bg:#081725;--panel:#10283d;--panel-alt:#15334b;--line:#3c748f;--ink:#e2f7fa;--muted:#a3c9d8;--amber:#63e6de;--accent-action:linear-gradient(120deg,#11748b,#1750ac);--radius-md:7px;--radius-lg:11px;background:radial-gradient(ellipse at 12% 18%,#13445c 0%,transparent 48%),linear-gradient(155deg,#071524,#082438 60%,#031423)!important}
+body[data-theme="stylish"] .topbar{border-bottom:1px solid #2a6e83;box-shadow:0 2px 17px #38c9e61c}
+body[data-theme="stylish"] .brand h1{font-weight:500;letter-spacing:.18em;text-shadow:0 0 14px #58e3eb79}
+body[data-theme="stylish"] .wheel-col{background:radial-gradient(circle,#104d5966 0%,transparent 75%);border-radius:50%}
+body[data-theme="stylish"] #wheelSvg{filter:drop-shadow(0 0 7px #33bed55c)}
+body[data-theme="stylish"] .pop-spin-btn{background:#0d2d42;border:1px solid #60e8e5;border-radius:7px;box-shadow:inset 0 0 12px #14bac34f,0 0 18px #18badd42;letter-spacing:.15em}
+body[data-theme="stylish"] .pop-action-btn,body[data-theme="stylish"] .nav-btn{border-radius:7px;border:1px solid #4ca4b6;background:#0d293a;box-shadow:0 0 12px #33d7ed25}
+body[data-theme="stylish"] .card,body[data-theme="stylish"] .results-strip,body[data-theme="stylish"] .history-record{border-left:2px solid #52cbd4;box-shadow:0 0 18px #1798bf14;background:linear-gradient(135deg,#10283e,#092133)}
+/* Dark = low-luminance, warm graphite and muted teal, no glaring neon/glow */
+body[data-theme="dark"]{--bg:#111517;--panel:#1b2021;--panel-alt:#252b2b;--line:#3a4744;--ink:#d6dfd9;--muted:#9cacaa;--amber:#8ca9a0;--red:#9d827f;--accent-action:#3d5b55;--action-text:#e4ede7;--radius-md:12px;--radius-lg:17px;background:#111517!important}
+body[data-theme="dark"] .topbar{border-bottom:1px solid #303e3b}
+body[data-theme="dark"] .brand h1{color:#d6dfd9;text-shadow:none;letter-spacing:.06em}
+body[data-theme="dark"] #wheelSvg{filter:none}
+body[data-theme="dark"] .pop-spin-btn{background:#314b46;border:1px solid #678b80;color:#e1e9e3;box-shadow:none}
+body[data-theme="dark"] .pop-action-btn,body[data-theme="dark"] .nav-btn{background:#232d2a;border:1px solid #445a53;color:#d2e0d7;box-shadow:none}
+body[data-theme="dark"] .card,body[data-theme="dark"] .results-strip,body[data-theme="dark"] .history-record{box-shadow:none;background:#1b2021;border-color:#384540}
+body[data-theme="dark"] .chip.active,body[data-theme="dark"] .effects-options button[aria-pressed="true"]{background:#3b5e55;border-color:#6d9889;color:#e5ede8;box-shadow:none}
+body[data-theme="dark"] #wheelSvg .ring-seg text{fill:#192b2b;stroke:#d7e5d5a8}
+body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sample1:#647f76;--sample2:#987d78;--sample3:#566d7a;--sample4:#303a36}
+
 </style>
 </head>
 <body>
@@ -800,8 +857,10 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
       <button type="button" class="pop-action-btn" id="popShareBtn" aria-label="現在の抽選結果を共有"><img src="./assets/images/buttons/btn_share.webp" alt=""></button>
     </div>
     <div class="hint" id="stageHint"></div>
-    <div class="results-strip">
-      <h2>結果 <button id="clearResultsBtn">クリア</button></h2>
+    <button id="resultPeekBtn" type="button" aria-controls="resultsDialog">✨ 結果を見る</button>
+    <div id="resultsBackdrop" aria-hidden="true"></div>
+    <div class="results-strip" id="resultsDialog" role="dialog" aria-modal="true" aria-label="抽選結果" aria-hidden="true">
+      <h2>🎉 抽選結果 <span class="result-heading-actions"><button id="clearResultsBtn" type="button">クリア</button><button id="resultCloseBtn" type="button" aria-label="結果を閉じる">閉じる ×</button></span></h2>
       <div class="omikuji-grid" id="resultsList"></div>
     </div>
     <div class="footnote">カラフルなリングで、楽しく決めよう！</div>
@@ -843,7 +902,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
       <div class="effects-options" data-effect="haptics" role="group" aria-label="振動">
         <button type="button" data-value="on">ON</button><button type="button" data-value="off">OFF</button>
       </div>
-      <p class="effects-help">振動は対応環境のみです。iPhoneのSafariでは振動しないことがあります。iOSアプリ版のネイティブ振動は実機検証時に調整します。</p>
+      <p class="effects-help">振動はiOSアプリ版で使用できます。Safariなど一部ブラウザでは振動しません。</p>
       <p class="effects-setting-label">結果のキラキラ演出</p>
       <div class="effects-options" data-effect="sparkle" role="group" aria-label="結果演出">
         <button type="button" data-value="on">ON</button><button type="button" data-value="off">OFF</button>
@@ -943,8 +1002,12 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
   const AD_UNIT_INTERSTITIAL = isIOS() ? AD_UNIT_INTERSTITIAL_IOS : AD_UNIT_INTERSTITIAL_ANDROID;
 
   const AdManager = (function(){
-    let ringStopCount = 0;
-    const INTERSTITIAL_EVERY_N_STOPS = 24; // 目安：フルスピン4回に1回程度
+    let groupDrawCount = 0;
+    let individualDrawCount = 0;
+    const GROUP_DRAWS_PER_AD = 12;
+    const INDIVIDUAL_DRAWS_PER_AD = 20;
+    const MIN_AD_INTERVAL_MS = 10 * 60 * 1000;
+    let lastInterstitialAt = 0;
     let interstitialReady = false;
 
     function getAdMobPlugin(){
@@ -983,23 +1046,26 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
         interstitialReady = true;
       }catch(e){ interstitialReady = false; console.warn('[AdManager] interstitial prepare failed:', e); }
     }
-    async function notifyRingStopped(){
+    async function notifyDrawComplete(mode){
       if(!isNativeApp()) return;
-      ringStopCount++;
-      if(ringStopCount % INTERSTITIAL_EVERY_N_STOPS !== 0) return;
+      if(mode === 'group') groupDrawCount++;
+      else individualDrawCount++;
+      if(groupDrawCount < GROUP_DRAWS_PER_AD && individualDrawCount < INDIVIDUAL_DRAWS_PER_AD) return;
+      if(Date.now() - lastInterstitialAt < MIN_AD_INTERVAL_MS) return;
+      if(!interstitialReady) return;
       const AdMob = getAdMobPlugin();
       if(!AdMob) return;
       try{
-        if(interstitialReady){
-          await AdMob.showInterstitial();
-          interstitialReady = false;
-        }
+        // Reset counters only after successfully showing; an unavailable ad isn't counted.
+        await AdMob.showInterstitial();
+        lastInterstitialAt = Date.now();
+        groupDrawCount = 0;
+        individualDrawCount = 0;
+        interstitialReady = false;
       }catch(e){ console.warn('[AdManager] interstitial show failed:', e); }
-      finally{
-        prepareInterstitial(); // 次回に備えて先読みしておく
-      }
+      finally{ if(!interstitialReady) prepareInterstitial(); }
     }
-    return { init, showBanner, notifyRingStopped };
+    return { init, showBanner, notifyDrawComplete };
   })();
   document.addEventListener('DOMContentLoaded', ()=> AdManager.init());
 
@@ -1117,6 +1183,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
   }
   function showPage(){
     const page = currentPage();
+    if(page!=='play')hideResultsDialog();
     document.getElementById('playPage').classList.toggle('active', page==='play');
     document.getElementById('settingsPage').classList.toggle('active', page==='settings');
     document.getElementById('historyPage').classList.toggle('active', page==='history');
@@ -1263,6 +1330,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
 
   // ---------- side controls (independent mode) ----------
   function renderSideControls(){
+    document.body.dataset.playMode=settings.mode;
     const wrap = document.getElementById('sideControls');
     if(settings.mode !== 'independent'){ wrap.innerHTML = ''; wrap.style.display = 'none'; return; }
     wrap.style.display = 'flex';
@@ -1362,7 +1430,15 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
   });
   function vibrateWhenAvailable(pattern){
     if(effectsPrefs.haptics!=='on')return;
-    try{if(typeof navigator.vibrate==='function')navigator.vibrate(pattern);}catch(e){}
+    const Haptics = window.Capacitor?.Plugins?.Haptics;
+    if(isNativeApp() && Haptics){
+      // Short, pleasant taps; a second stronger tap for a completed group draw.
+      const strong = Array.isArray(pattern);
+      Promise.resolve(Haptics.impact({style:strong?'Medium':'Light'}))
+        .catch(e=>console.warn('[Haptics] impact failed:',e));
+      return;
+    }
+    try{ if(typeof navigator.vibrate==='function')navigator.vibrate(pattern); }catch(e){}
   }
   loadEffectsPrefs();
 
@@ -1406,6 +1482,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
         if(rings.length>1) SoundFX.allDone();
         if(rings.length>1)vibrateWhenAvailable([20,40,30]);
         appendHistory(results);
+        showResultsDialog();
+        AdManager.notifyDrawComplete('group');
       }
       renderSideControls();
     }
@@ -1429,6 +1507,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
   function startRingSpin(ring){
     SoundFX.unlock();
     ring.state = 'spinning';
+    if(settings.mode === 'independent') vibrateWhenAvailable(12);
     ring.spinSpeed = (0.24 + Math.random()*0.14) * ({slow:0.65,normal:1,fast:1.45}[effectsPrefs.speed] || 1);
     ring._lastCrossed = Math.floor(ring.angle / (360/ring.items.length));
     ensureAnimating();
@@ -1459,8 +1538,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
       ring.usedSet.add(ring.resultIndex);
     }
     SoundFX.land(ringIdx);
-    vibrateWhenAvailable(25);
-    AdManager.notifyRingStopped();
+    if(settings.mode === 'independent') vibrateWhenAvailable(25);
+    // Interstitials are counted per completed draw, never per ring stop.
     const stoppedResult = { ringId: ring.id, label: ring.label, item: ring.items[ring.resultIndex].text };
     if(settings.mode === 'independent'){
       // Keep one current result per ring. The full draw history remains separate.
@@ -1470,6 +1549,8 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
       // Show current results in the same outer/inner order as the wheel.
       results.sort((a,b) => rings.findIndex(r => r.id === a.ringId) - rings.findIndex(r => r.id === b.ringId));
       appendHistory([stoppedResult]);
+      showResultsDialog();
+      AdManager.notifyDrawComplete('independent');
     } else {
       results.push(stoppedResult);
     }
@@ -1487,6 +1568,7 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
       groupSpinning = true;
       groupStopRequested = false;
       rings.forEach(r=> startRingSpin(r));
+      vibrateWhenAvailable(12);
       updateHubVisual();
     } else {
       if(groupStopRequested || rings.every(r=>r.state!=='spinning')) return;
@@ -1684,11 +1766,47 @@ button:focus-visible,input:focus-visible,select:focus-visible,.chip:focus-visibl
   }
   document.getElementById('popShareBtn').addEventListener('click',()=>shareResultImage(results));
 
+  // ---------- result dialog ----------
+  function hideResultsDialog(){
+    document.getElementById('resultsDialog').classList.remove('is-open');
+    document.getElementById('resultsDialog').setAttribute('aria-hidden','true');
+    document.getElementById('resultsBackdrop').classList.remove('is-open');
+    document.getElementById('resultCloseBtn').blur();
+  }
+  function showResultsDialog(){
+    if(!results.length || currentPage()!=='play')return;
+    const dialog=document.getElementById('resultsDialog');
+    dialog.classList.add('is-open');dialog.setAttribute('aria-hidden','false');
+    document.getElementById('resultsBackdrop').classList.add('is-open');
+    dialog.scrollTop=0;
+    if(effectsPrefs.sparkle==='on' && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion:reduce)').matches)){
+      let layer=dialog.querySelector('.result-fanfare');
+      if(layer)layer.remove();
+      layer=document.createElement('div');layer.className='result-fanfare';layer.setAttribute('aria-hidden','true');
+      const symbols=['✦','★','✧','✷','✦','⭐'];
+      const colors=['#ffca3d','#ff8da6','#7ce5f3','#f9e060','#ba91ee'];
+      for(let i=0;i<22;i++){
+        const star=document.createElement('span');star.className='starburst';star.textContent=symbols[i%symbols.length];
+        const x=5+(i*37)%90,y=3+(i*29)%88;
+        star.style.cssText=`--x:${x}%;--y:${y}%;--fs:${16+(i%4)*6}px;--col:${colors[i%colors.length]};--dx:${(i%2?-1:1)*(14+(i%5)*10)}px;--dy:${-16-(i%6)*11}px;--delay:${(i%7)*60}ms`;
+        layer.appendChild(star);
+      }
+      dialog.appendChild(layer);
+      setTimeout(()=>layer.remove(),2300);
+    }
+  }
+  document.getElementById('resultCloseBtn').addEventListener('click',hideResultsDialog);
+  document.getElementById('resultsBackdrop').addEventListener('click',hideResultsDialog);
+  document.getElementById('resultPeekBtn').addEventListener('click',showResultsDialog);
+  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideResultsDialog();});
+
   // ---------- results ----------
   function renderResults(celebrate = false, celebratedRingId = null){
     const list = document.getElementById('resultsList');
     if(!list) return;
+    document.getElementById('resultPeekBtn').classList.toggle('has-results',results.length>0);
     if(results.length===0){
+      hideResultsDialog();
       list.innerHTML = `<p class="empty-note">まだ結果はありません。回してみましょう。</p>`;
       return;
     }
