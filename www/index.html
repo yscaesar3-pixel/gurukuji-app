@@ -1433,16 +1433,26 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
     refreshEffectsControls();
   });
   // Haptics diagnostics: report plugin failures instead of silently falling back on iOS.
-  function getNativeHaptics(){
-    return window.Capacitor?.Plugins?.Haptics || null;
-  }
+  // Capacitor 8: prefer the native bridge, which works even if the deprecated
+  // window.Capacitor.Plugins.Haptics global shim is not exposed to plain HTML.
+  // Never report success merely because a JavaScript proxy was created.
   async function triggerNativeHaptics(style='Medium'){
-    const haptics = getNativeHaptics();
+    const cap = window.Capacitor;
     if(!isNativeApp()) throw new Error('ネイティブアプリとして認識されません（Safari等では振動不可）。');
-    if(!haptics || typeof haptics.impact !== 'function'){
-      throw new Error('Hapticsプラグインが見つかりません。iOSビルド時の登録を確認してください。');
+    if(typeof cap?.isPluginAvailable === 'function' && !cap.isPluginAvailable('Haptics')){
+      throw new Error('HapticsがiOSに登録されていません。Capacitor同期とビルドログを確認してください。');
     }
-    await haptics.impact({style});
+    // A native plugin may be installed without a legacy global JavaScript shim.
+    if(typeof cap?.nativePromise === 'function'){
+      await cap.nativePromise('Haptics','impact',{style});
+      return;
+    }
+    const legacy = cap?.Plugins?.Haptics;
+    if(legacy && typeof legacy.impact === 'function'){
+      await legacy.impact({style});
+      return;
+    }
+    throw new Error('Capacitorのネイティブブリッジを利用できません。');
   }
   function vibrateWhenAvailable(pattern){
     if(effectsPrefs.haptics!=='on')return;

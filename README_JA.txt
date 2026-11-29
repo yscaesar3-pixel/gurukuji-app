@@ -1,16 +1,25 @@
-ぐるくじ Haptics 診断パッチ（第20弾適用済みの状態が前提）
+ぐるくじ Haptics ネイティブ連携修正 (診断第2弾)
 
-上書き先：
-www/index.html -> C:\dev\gurukuji-github\www\index.html
-codemagic.yaml -> C:\dev\gurukuji-github\codemagic.yaml
+原因候補:
+・以前のHTMLは window.Capacitor.Plugins.Haptics にしかアクセスしておらず、
+  Capacitor 8 のネイティブブリッジが正常でもプラグイン未登録と誤判定する可能性があります。
+・ビルド時に動的追加したプラグインは、iOSへ同期できているか確認が必要です。
 
-目的：
-・設定→演出設定の「振動テスト」からネイティブHapticsを直接呼ぶ
-・プラグイン未登録／呼び出しエラーを画面に表示する
-・CodemagicのログにHaptics導入バージョンとcap ls iosの結果を出力する
-・振動ON/OFFの通常動作は維持（ただし通常時の強さを少し強めた）
+適用するファイル（両方とも必要）:
+  www/index.html   -> C:\dev\gurukuji-github\www\index.html
+  codemagic.yaml   -> C:\dev\gurukuji-github\codemagic.yaml
 
-注意：このZIPは振動原因を明確化するための診断パッチです。動作を保証するものではありません。
-Codemagicビルドログで「Haptics plugin installed」とcap ls iosの結果を確認してください。
-TestFlightでは「設定→演出設定→振動テスト」を押して、表示された文言と触感を報告してください。
-アイコンとスプラッシュ、広告、署名設定は変更していません。
+操作:
+1. 上記2ファイルを上書きします。
+2. GitHub Desktopで差分を確認してコミット・プッシュします。
+3. Codemagicログの Install npm dependencies / Sync Capacitor iOS project を確認します。
+   特に Haptics plugin installed: 8.0.2 と Haptics がプラグイン一覧にあることを確認します。
+4. TestFlightで新ビルドに更新して「振動テスト」を押します。
+5. 失敗する場合、テスト画面のメッセージとCodemagicの該当ログを共有してください。
+
+注意:
+・Mac/iOS上での実ビルドはこの環境では検証できません。
+・今回はソースの package.json/package-lock.json は変更しません。
+  プラグインはCodemagic上で8.0.2を固定してインストールし、CI環境内でlockfileを更新します。
+  将来はWindowsで npm install --save-exact @capacitor/haptics@8.0.2 を実行して
+  package.json と package-lock.json をGitへコミットし、Codemagicを npm ci 一本に戻すのが望ましいです。

@@ -30,15 +30,18 @@ workflows:
       - name: Install npm dependencies
         script: |
           npm ci
-          # Haptics plugin is pinned here until npm lockfile can be regenerated on Windows.
-          # --no-save and --package-lock=false preserve the existing checked-in lockfile.
-          npm install --no-save --package-lock=false @capacitor/haptics@8.0.2
+          # Install Haptics into package.json + lockfile in the CI workspace.
+          # The source repository lockfile should also be updated on Windows later.
+          npm install --save-exact @capacitor/haptics@8.0.2
           node -e "const p=require('@capacitor/haptics/package.json'); console.log('Haptics plugin installed:',p.version)"
       - name: Sync Capacitor iOS project
         script: |
           npx cap sync ios
           # Confirm Capacitor discovered the native Haptics plugin.
           npx cap ls ios
+          # Fail the build instead of shipping a version without native Haptics.
+          npx cap ls ios | tee /tmp/gurukuji-capacitor-plugins.txt
+          grep -qi 'haptics' /tmp/gurukuji-capacitor-plugins.txt || { echo 'ERROR: Haptics missing from iOS plugin list'; exit 1; }
       - name: Apply existing iOS signing files
         script: |
           xcode-project use-profiles
