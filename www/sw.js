@@ -1,4 +1,4 @@
-const CACHE_NAME = "gurukuji-v1";
+const CACHE_NAME = "gurukuji-v2-ad-safety";
 const ASSETS = [
   "./",
   "./index.html",

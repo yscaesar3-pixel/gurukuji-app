@@ -820,12 +820,17 @@ body[data-theme="dark"] .chip.active,body[data-theme="dark"] .effects-options bu
 body[data-theme="dark"] #wheelSvg .ring-seg text{fill:#192b2b;stroke:#d7e5d5a8}
 body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sample1:#647f76;--sample2:#987d78;--sample3:#566d7a;--sample4:#303a36}
 
+/* iOS ad safety: reserve the native banner and a 16pt separation from controls. */
+body.ios-ad-space{padding-bottom:calc(66px + var(--safe-b));}
+body.ios-ad-space #resultsBackdrop,body.ios-ad-space .modal-overlay{bottom:calc(66px + var(--safe-b));}
+body.ios-ad-space #playPage .results-strip.is-open{bottom:calc(78px + var(--safe-b));max-height:min(60dvh,480px);}
+body.ios-ad-space #toast{bottom:calc(78px + var(--safe-b));}
 </style>
 </head>
 <body>
 
 <script>
-  if ("serviceWorker" in navigator) {
+  if ("serviceWorker" in navigator && window.Capacitor?.getPlatform?.() !== 'ios') {
     window.addEventListener("load", () => {
       navigator.serviceWorker.register("./sw.js").catch(() => {
         /* オフライン非対応でもアプリ自体は問題なく動作します */
@@ -1005,7 +1010,7 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
   const AD_UNIT_INTERSTITIAL_IOS = 'ca-app-pub-8174756915786797/8653967284';
   const AD_UNIT_INTERSTITIAL = isIOS() ? AD_UNIT_INTERSTITIAL_IOS : AD_UNIT_INTERSTITIAL_ANDROID;
 
-  const AdManager = (function(){
+  const LegacyAdManager = (function(){
     let groupDrawCount = 0;
     let individualDrawCount = 0;
     const GROUP_DRAWS_PER_AD = 12;
@@ -1071,6 +1076,78 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
     }
     return { init, showBanner, notifyDrawComplete };
   })();
+  // iOS only. The build script replaces this single literal; unknown modes fail closed.
+  const IOS_AD_MODE = 'test'; // test | off | banner | full
+  const IOSAdManager = (function(){
+    const mode = IOS_AD_MODE;
+    const test = mode === 'test';
+    const enabled = ['test','banner','full'].includes(mode);
+    const full = test || mode === 'full';
+    const plugin = () => window.Capacitor?.Plugins?.AdMob;
+    const bannerId = test ? 'ca-app-pub-3940256099942544/2934735716' : AD_UNIT_BANNER_IOS;
+    const interId = test ? 'ca-app-pub-3940256099942544/4411468910' : AD_UNIT_INTERSTITIAL_IOS;
+    const options = adId => ({adId, isTesting:test});
+    const interval = 15*60*1000, key = 'gurukuji_ios_ad_limits_v1';
+    let started=false, allowed=false, loading=false, loadedAt=0, showing=false;
+    let group=0, individual=0, pending=false, limits=null;
+    function day(){const d=new Date();return [d.getFullYear(),d.getMonth()+1,d.getDate()].join('-');}
+    function readLimits(){
+      try { const raw=localStorage.getItem(key); const x=raw?JSON.parse(raw):{day:day(),count:0,last:0};
+        if(!x || typeof x.day!=='string'||!Number.isInteger(x.count)||x.count<0||!Number.isFinite(x.last)||x.last<0)return null;
+        if(x.day!==day()) {x.day=day();x.count=0;}
+        return x;
+      }catch{return null;}
+    }
+    async function prepare(){
+      if(!allowed||!full||loading||showing||loadedAt)return;
+      loading=true;
+      try{await plugin().prepareInterstitial(options(interId));loadedAt=Date.now();}
+      catch(e){console.warn('[Ads] preload skipped',e);}
+      finally{loading=false;}
+    }
+    async function init(){
+      if(started||!isNativeApp()||!isIOS()||!enabled)return;
+      started=true;
+      const ad=plugin();if(!ad)return;
+      document.body.classList.add('ios-ad-space');
+      try{
+        await ad.initialize({requestTrackingAuthorization:false,initializeForTesting:test});
+        if(!test){
+          let consent=await ad.requestConsentInfo();
+          if(consent.status==='REQUIRED' && consent.isConsentFormAvailable) consent=await ad.showConsentForm();
+          // No requests if consent is unresolved, or privacy options cannot be offered safely.
+          if(consent.canRequestAds!==true || !['NOT_REQUIRED','OBTAINED'].includes(consent.status) || consent.privacyOptionsRequirementStatus!=='NOT_REQUIRED')return;
+        }
+        allowed=true;limits=readLimits();
+        try{await ad.showBanner({...options(bannerId),adSize:'BANNER',position:'BOTTOM_CENTER',margin:0});}
+        catch(e){console.warn('[Ads] banner unavailable',e);}
+        if(full&&limits)void prepare();
+      }catch(e){allowed=false;console.warn('[Ads] initialization/consent unavailable',e);}
+    }
+    function notifyDrawComplete(kind){
+      if(!allowed||!full)return;
+      if(kind==='group')group++;else individual++;
+      pending=true;
+    }
+    function resultClosed(){
+      if(!pending)return;
+      pending=false;
+      if(!allowed||!full||showing||isDrawBusy()||currentPage()!=='play'||document.visibilityState!=='visible')return;
+      if(group<20&&individual<30)return;
+      limits=readLimits();const now=Date.now();
+      if(!limits||limits.count>=3||now-limits.last<interval)return;
+      if(!loadedAt||now-loadedAt>=50*60*1000){loadedAt=0;void prepare();return;}
+      // Reserve the cap before calling native code: failures count conservatively.
+      limits.count++;limits.last=now;
+      try{localStorage.setItem(key,JSON.stringify(limits));}catch{return;}
+      showing=true;loadedAt=0;group=0;individual=0;
+      // Never schedule a delayed show. A new preload is only attempted at a later result boundary.
+      try{Promise.resolve(plugin().showInterstitial()).catch(e=>console.warn('[Ads] show skipped',e)).finally(()=>{showing=false;});}catch(e){showing=false;console.warn('[Ads] show skipped',e);}
+    }
+    function discardResult(){pending=false;}
+    return {init,notifyDrawComplete,resultClosed,discardResult};
+  })();
+  const AdManager = isIOS() ? IOSAdManager : LegacyAdManager;
   document.addEventListener('DOMContentLoaded', ()=> AdManager.init());
 
   function showToast(msg){
@@ -1187,7 +1264,7 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
   }
   function showPage(){
     const page = currentPage();
-    if(page!=='play')hideResultsDialog();
+    if(page!=='play'){hideResultsDialog();if(isIOS())AdManager.discardResult();}
     document.getElementById('playPage').classList.toggle('active', page==='play');
     document.getElementById('settingsPage').classList.toggle('active', page==='settings');
     document.getElementById('historyPage').classList.toggle('active', page==='history');
@@ -1837,10 +1914,14 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
       setTimeout(()=>layer.remove(),2300);
     }
   }
-  document.getElementById('resultCloseBtn').addEventListener('click',hideResultsDialog);
-  document.getElementById('resultsBackdrop').addEventListener('click',hideResultsDialog);
+  document.getElementById('resultCloseBtn').addEventListener('click',()=>{
+    const wasOpen=document.getElementById('resultsDialog').classList.contains('is-open');
+    hideResultsDialog();
+    if(wasOpen && isIOS())AdManager.resultClosed();
+  });
+  document.getElementById('resultsBackdrop').addEventListener('click',()=>{hideResultsDialog();if(isIOS())AdManager.discardResult();});
   document.getElementById('resultPeekBtn').addEventListener('click',showResultsDialog);
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')hideResultsDialog();});
+  document.addEventListener('keydown',e=>{if(e.key==='Escape'){hideResultsDialog();if(isIOS())AdManager.discardResult();}});
 
   // ---------- results ----------
   function renderResults(celebrate = false, celebratedRingId = null){
@@ -1848,6 +1929,7 @@ body[data-theme="dark"] .theme-tile[data-pick="dark"]{background:#171d1d;--sampl
     if(!list) return;
     document.getElementById('resultPeekBtn').classList.toggle('has-results',results.length>0);
     if(results.length===0){
+      if(isIOS())AdManager.discardResult();
       hideResultsDialog();
       list.innerHTML = `<p class="empty-note">まだ結果はありません。回してみましょう。</p>`;
       return;

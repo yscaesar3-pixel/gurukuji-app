@@ -34,6 +34,9 @@ workflows:
           # The source repository lockfile should also be updated on Windows later.
           npm install --save-exact @capacitor/haptics@8.0.2
           node -e "const p=require('@capacitor/haptics/package.json'); console.log('Haptics plugin installed:',p.version)"
+      - name: Configure iOS ads (test by default)
+        script: |
+          node scripts/configure-ios-ads.cjs
       - name: Sync Capacitor iOS project
         script: |
           npx cap sync ios
