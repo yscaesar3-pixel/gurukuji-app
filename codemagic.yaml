@@ -12,6 +12,7 @@ workflows:
       groups:
         - ios_signing
       vars:
+        GURUKUJI_IOS_AD_MODE: "off"
         XCODE_WORKSPACE: "ios/App/App.xcodeproj"
         XCODE_SCHEME: "App"
         BUNDLE_ID: "com.yutaXXX.gurukuji"
